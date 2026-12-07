@@ -1,3 +1,6 @@
+@font-face { font-family: "BusanDandi"; src: url("fonts/BusanDandiL.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "BusanDandi"; src: url("fonts/BusanDandiM.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "BusanDandi"; src: url("fonts/BusanDandiB.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
 @font-face {
   font-family: "LeeSeoyun";
   src: url("fonts/LeeSeoyun.woff") format("woff");
@@ -24,12 +27,19 @@
 
 html, body { margin: 0; height: 100%; }
 body {
-  font-family: "LeeSeoyun", -apple-system, "Apple SD Gothic Neo", sans-serif;
+  font-family: "BusanDandi", -apple-system, "Apple SD Gothic Neo", sans-serif;
   background: var(--bg);
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }
 button, input { font: inherit; color: inherit; }
+
+/* 로고와 큰 제목은 이서윤체 */
+.splash-title, .login-top h1, .page-title, .section-head h3, .banner h3, .dday-card b { font-family: "LeeSeoyun", "BusanDandi", sans-serif; font-weight: normal; }
+.section-head h3 { font-size: 23px !important; }
+.page-title { font-size: 30px !important; }
+.banner h3 { font-size: 28px !important; }
+.dday-card b { font-size: 34px !important; }
 button { cursor: pointer; }
 
 /* 아이콘 (이미지 또는 이모지) */
