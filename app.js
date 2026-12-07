@@ -371,5 +371,28 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
+// ----- 홈 화면에 설치 -----
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+let installEvent = null;
+addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();          // 안드로이드: 우리 버튼으로 설치 창을 띄워요
+  installEvent = e;
+  $("#installBtn").hidden = false;
+});
+if (!standalone && /iphone|ipad/i.test(navigator.userAgent)) {
+  $("#installBtn").hidden = false; // 아이폰은 설치 창이 없어서 방법을 알려줘요
+}
+$("#installBtn").addEventListener("click", async () => {
+  if (installEvent) {
+    installEvent.prompt();
+    await installEvent.userChoice;
+    installEvent = null;
+    $("#installBtn").hidden = true;
+  } else {
+    $("#installHint").hidden = false;
+  }
+});
+addEventListener("appinstalled", () => ($("#installBtn").hidden = true));
+
 hydrateIcons();
 start();

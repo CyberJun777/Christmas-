@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1e1a4d">
   <title>Weihnachten 마켓 가이드</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="images/app/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Weihnachten">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -97,6 +104,8 @@
       </button>
       <button class="guest" data-login="guest">로그인 없이 둘러보기</button>
       <p class="hint">로그인하면 찜이 저장돼요 · 데모</p>
+      <button id="installBtn" class="install" hidden>📲 홈 화면에 앱 설치</button>
+      <p id="installHint" class="hint" hidden>Safari 공유 버튼 → 홈 화면에 추가</p>
     </div>
   </div>
 
