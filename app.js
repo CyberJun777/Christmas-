@@ -41,25 +41,29 @@ const CATEGORIES = [
   { id: "sight", name: "구경거리",   icon: "cat-sight" },
 ];
 
+// 구역별 영업 시간 (부스 zone과 이름이 같아야 해요)
+const HOURS = { "야외": "16:00 – 20:00", "실내": "10:30 –" };
+
 // 부스 (예시) — photo에 images 폴더 사진 파일 이름을 넣으면 사진이 나와요
+// zone: "야외" 또는 "실내", spot: 마켓 안 위치 (예: "정문 들어가서 왼쪽"). 모르면 "" → 화면에 안 나와요
 const BOOTHS = [
-  { id: 1, cat: "food",  name: "뱅쇼",         tag: "따뜻한 와인",   emoji: "🍷", photo: "", featured: true },
-  { id: 2, cat: "food",  name: "독일 간식",     tag: "프레첼 · 소시지", emoji: "🥨", photo: "", featured: true },
-  { id: 3, cat: "food",  name: "핫초코",        tag: "커피 · 코코아",  emoji: "☕", photo: "" },
-  { id: 4, cat: "goods", name: "오너먼트",      tag: "트리 장식",     emoji: "🎄", photo: "", featured: true },
-  { id: 5, cat: "goods", name: "빈티지 소품",    tag: "유럽풍 인테리어", emoji: "🕯️", photo: "" },
-  { id: 6, cat: "craft", name: "제주 작가 공예", tag: "핸드메이드",     emoji: "🧶", photo: "", featured: true },
-  { id: 7, cat: "craft", name: "랜덤 선물 박스", tag: "깜짝 선물",      emoji: "🎁", photo: "" },
-  { id: 8, cat: "sight", name: "크리스마스 박물관", tag: "10:30부터 실내", emoji: "🏛️", photo: "" },
-  { id: 9, cat: "sight", name: "조명 포토존",    tag: "17시 이후 추천",  emoji: "✨", photo: "", featured: true },
+  { id: 1, cat: "food",  name: "뱅쇼",         tag: "따뜻한 와인",   emoji: "🍷", photo: "", zone: "", spot: "", featured: true },
+  { id: 2, cat: "food",  name: "독일 간식",     tag: "프레첼 · 소시지", emoji: "🥨", photo: "", zone: "", spot: "", featured: true },
+  { id: 3, cat: "food",  name: "핫초코",        tag: "커피 · 코코아",  emoji: "☕", photo: "", zone: "", spot: "" },
+  { id: 4, cat: "goods", name: "오너먼트",      tag: "트리 장식",     emoji: "🎄", photo: "", zone: "", spot: "", featured: true },
+  { id: 5, cat: "goods", name: "빈티지 소품",    tag: "유럽풍 인테리어", emoji: "🕯️", photo: "", zone: "", spot: "" },
+  { id: 6, cat: "craft", name: "제주 작가 공예", tag: "핸드메이드",     emoji: "🧶", photo: "", zone: "", spot: "", featured: true },
+  { id: 7, cat: "craft", name: "랜덤 선물 박스", tag: "깜짝 선물",      emoji: "🎁", photo: "", zone: "", spot: "" },
+  { id: 8, cat: "sight", name: "크리스마스 박물관", tag: "10:30부터 실내", emoji: "🏛️", photo: "", zone: "실내", spot: "" },
+  { id: 9, cat: "sight", name: "조명 포토존",    tag: "17시 이후 추천",  emoji: "✨", photo: "", zone: "", spot: "", featured: true },
 ];
 
-// 기분별 추천 (짧게)
+// 기분별 추천 (짧게) — booths: 누르면 바로 열리는 부스 번호
 const MOODS = [
-  { name: "추워요",  icon: "mood-cold",   text: "뱅쇼 한 잔 → 실내 박물관" },
-  { name: "배고파요", icon: "mood-hungry", text: "독일 간식 + 뱅쇼" },
-  { name: "선물",    icon: "mood-gift",   text: "제주 작가 공예 → 랜덤 박스" },
-  { name: "인생샷",  icon: "mood-photo",  text: "17시 이후 조명 포토존" },
+  { name: "추워요",  icon: "mood-cold",   text: "뱅쇼 한 잔 → 실내 박물관",   booths: [1, 8] },
+  { name: "배고파요", icon: "mood-hungry", text: "독일 간식 + 뱅쇼",          booths: [2, 1] },
+  { name: "선물",    icon: "mood-gift",   text: "제주 작가 공예 → 랜덤 박스", booths: [6, 7] },
+  { name: "인생샷",  icon: "mood-photo",  text: "17시 이후 조명 포토존",      booths: [9] },
 ];
 
 // 정보 (확인 안 된 건 "확인 필요"로 두고 나중에 채워요)
@@ -168,18 +172,49 @@ function toggleSaved(id) {
   store().setItem(SAVED_KEY, JSON.stringify([...s]));
   toast(on ? "찜했어요" : "찜 해제");
   renderBoothLists();
+  if ($("#sheet").open) fillSheet(id);
 }
 
 // ----- 화면 그리기 -----
+const thumbHTML = (b) => (b.photo ? `<img src="images/${b.photo}" alt="" loading="lazy">` : b.emoji);
 function boothCard(b) {
   const saved = getSaved().includes(b.id);
-  const thumb = b.photo ? `<img src="images/${b.photo}" alt="" loading="lazy">` : b.emoji;
   return `<div class="booth">
-    <div class="thumb">${thumb}</div>
-    <button class="heart ${saved ? "on" : ""}" data-save="${b.id}" aria-label="찜">${saved ? "❤️" : "🤍"}</button>
-    <h4>${b.name}</h4><p>${b.tag}</p>
+    <button class="booth-open" data-open="${b.id}">
+      <span class="thumb">${thumbHTML(b)}</span>
+      <span class="name">${b.name}</span><span class="tag">${b.tag}</span>
+    </button>
+    <button class="heart ${saved ? "on" : ""}" data-save="${b.id}" aria-label="${b.name} 찜" aria-pressed="${saved}">${saved ? "❤️" : "🤍"}</button>
   </div>`;
 }
+
+// ----- 부스 상세 (아래에서 올라오는 시트) -----
+function fillSheet(id) {
+  const b = BOOTHS.find((x) => x.id === id);
+  const cat = CATEGORIES.find((c) => c.id === b.cat);
+  const saved = getSaved().includes(id);
+  $("#sheetThumb").innerHTML = thumbHTML(b);
+  $("#sheetName").textContent = b.name;
+  $("#sheetTag").textContent = b.tag;
+  $("#sheetMeta").innerHTML = [
+    `<li>${icon(cat.icon)}<b>분류</b><span class="v">${cat.name}</span></li>`,
+    b.zone && `<li>${icon("time")}<b>${b.zone}</b><span class="v">${HOURS[b.zone] || ""}</span></li>`,
+    b.spot && `<li>${icon("place")}<b>위치</b><span class="v">${b.spot}</span></li>`,
+  ].filter(Boolean).join("");
+  const save = $("#sheetSave");
+  save.dataset.save = id;
+  save.textContent = saved ? "찜 해제" : "찜하기";
+  save.setAttribute("aria-pressed", saved);
+  hydrateIcons($("#sheet"));
+}
+function openSheet(id) {
+  fillSheet(id);
+  $("#sheet").showModal();
+}
+$("#sheetSave").addEventListener("click", (e) => toggleSaved(Number(e.currentTarget.dataset.save)));
+$("#sheetClose").addEventListener("click", () => $("#sheet").close());
+$("#sheet").addEventListener("click", (e) => { if (e.target === e.currentTarget) $("#sheet").close(); }); // 바깥 누르면 닫기
+$("#sheetMap").href = MAP_URL;
 function emptyBox(text) {
   return `<div class="empty">${icon("empty")}${text}</div>`;
 }
@@ -202,7 +237,7 @@ function renderBoothLists() {
     ? saved.map(boothCard).join("")
     : emptyBox(isMember() ? "🤍를 눌러 저장" : "🤍를 눌러 저장<br><small>로그인하면 계속 남아요</small>");
 
-  $$("[data-save]").forEach((btn) =>
+  $$(".booth [data-save]").forEach((btn) =>
     btn.addEventListener("click", () => toggleSaved(Number(btn.dataset.save)))
   );
   hydrateIcons();
@@ -249,7 +284,9 @@ function renderHome() {
       $$("#moods button").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       const r = $("#pickResult");
-      r.textContent = MOODS[i].text;
+      const picks = MOODS[i].booths.map((id) => BOOTHS.find((b) => b.id === id));
+      r.innerHTML = `<p>${MOODS[i].text}</p><div class="pick-booths">${picks
+        .map((b) => `<button data-open="${b.id}">${b.name}</button>`).join("")}</div>`;
       r.classList.remove("show");
       void r.offsetWidth;
       r.classList.add("show");
@@ -313,6 +350,8 @@ function goTab(name) {
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-tab],[data-goto]");
   if (t) goTab(t.dataset.tab || t.dataset.goto);
+  const o = e.target.closest("[data-open]");
+  if (o) openSheet(Number(o.dataset.open));
 });
 
 // ----- 검색 -----
