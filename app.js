@@ -15,7 +15,9 @@ const ICONS = {
   "map":         "📍",
   "tab-home":    "🏠",
   "tab-explore": "🏮",
-  "tab-saved":   "🎀",
+  "tab-saved":   "💛",
+  "heart":       "🤍",
+  "heart-on":    "❤️",
   "tab-info":    "✉️",
   "cat-food":    "☕",
   "cat-goods":   "🎄",
@@ -44,18 +46,18 @@ const CATEGORIES = [
 // 구역별 영업 시간 (부스 zone과 이름이 같아야 해요)
 const HOURS = { "야외": "16:00 – 20:00", "실내": "10:30 –" };
 
-// 부스 (예시) — photo에 images 폴더 사진 파일 이름을 넣으면 사진이 나와요
+// 부스 (예시) — photo에 images 폴더 사진 파일 이름을 넣으면 사진이, 없으면 분류 아이콘이 나와요
 // zone: "야외" 또는 "실내", spot: 마켓 안 위치 (예: "정문 들어가서 왼쪽"). 모르면 "" → 화면에 안 나와요
 const BOOTHS = [
-  { id: 1, cat: "food",  name: "뱅쇼",         tag: "따뜻한 와인",   emoji: "🍷", photo: "", zone: "", spot: "", featured: true },
-  { id: 2, cat: "food",  name: "독일 간식",     tag: "프레첼 · 소시지", emoji: "🥨", photo: "", zone: "", spot: "", featured: true },
-  { id: 3, cat: "food",  name: "핫초코",        tag: "커피 · 코코아",  emoji: "☕", photo: "", zone: "", spot: "" },
-  { id: 4, cat: "goods", name: "오너먼트",      tag: "트리 장식",     emoji: "🎄", photo: "", zone: "", spot: "", featured: true },
-  { id: 5, cat: "goods", name: "빈티지 소품",    tag: "유럽풍 인테리어", emoji: "🕯️", photo: "", zone: "", spot: "" },
-  { id: 6, cat: "craft", name: "제주 작가 공예", tag: "핸드메이드",     emoji: "🧶", photo: "", zone: "", spot: "", featured: true },
-  { id: 7, cat: "craft", name: "랜덤 선물 박스", tag: "깜짝 선물",      emoji: "🎁", photo: "", zone: "", spot: "" },
-  { id: 8, cat: "sight", name: "크리스마스 박물관", tag: "10:30부터 실내", emoji: "🏛️", photo: "", zone: "실내", spot: "" },
-  { id: 9, cat: "sight", name: "조명 포토존",    tag: "17시 이후 추천",  emoji: "✨", photo: "", zone: "", spot: "", featured: true },
+  { id: 1, cat: "food",  name: "뱅쇼",         tag: "따뜻한 와인",   photo: "market/gluehwein.jpg", zone: "", spot: "", featured: true },
+  { id: 2, cat: "food",  name: "독일 간식",     tag: "프레첼 · 소시지", photo: "", zone: "", spot: "", featured: true },
+  { id: 3, cat: "food",  name: "핫초코",        tag: "커피 · 코코아",  photo: "", zone: "", spot: "" },
+  { id: 4, cat: "goods", name: "오너먼트",      tag: "트리 장식",     photo: "market/ornament.jpg", zone: "", spot: "", featured: true },
+  { id: 5, cat: "goods", name: "빈티지 소품",    tag: "유럽풍 인테리어", photo: "", zone: "", spot: "" },
+  { id: 6, cat: "craft", name: "제주 작가 공예", tag: "핸드메이드",     photo: "", zone: "", spot: "", featured: true },
+  { id: 7, cat: "craft", name: "랜덤 선물 박스", tag: "깜짝 선물",      photo: "", zone: "", spot: "" },
+  { id: 8, cat: "sight", name: "크리스마스 박물관", tag: "10:30부터 실내", photo: "market/indoor-tree.jpg", zone: "실내", spot: "" },
+  { id: 9, cat: "sight", name: "조명 포토존",    tag: "17시 이후 추천",  photo: "", zone: "", spot: "", featured: true },
 ];
 
 // 기분별 추천 (짧게) — booths: 누르면 바로 열리는 부스 번호
@@ -72,16 +74,16 @@ const FACTS = [
   { icon: "date",    label: "기간",  value: "~ 2027. 1. 3." },
   { icon: "time",    label: "야외",  value: "16:00 – 20:00" },
   { icon: "time",    label: "실내",  value: "10:30 –" },
-  { icon: "seller",  label: "셀러",  value: "60여 곳" },
+  { icon: "seller",  label: "가게",  value: "60여 곳" },
   { icon: "fee",     label: "입장료", value: "확인 필요" },
   { icon: "parking", label: "주차",  value: "확인 필요" },
 ];
 
-// 홈 상단 빠른 정보 (FACTS에서 골라요)
-const QUICK = ["time", "fee", "parking"];
+// 홈 상단 빠른 정보 — FACTS의 label. "확인 필요"인 건 건너뛰고 앞에서 3개만 보여요
+const QUICK = ["야외", "실내", "입장료", "주차", "가게"];
 
-// 갤러리 사진 — images 폴더 파일 이름. 예: "market1.jpg"
-const PHOTOS = [];
+// 갤러리 사진 — images 폴더 파일 이름
+const PHOTOS = ["market/snowglobes.jpg", "market/gluehwein.jpg", "market/indoor-tree.jpg"];
 
 // =====================================================
 //  동작 코드
@@ -140,13 +142,20 @@ $$("[data-login]").forEach((btn) =>
   btn.addEventListener("click", () => {
     const type = btn.dataset.login;
     if (type === "guest") sessionStorage.setItem(LOGIN_KEY, "guest");
-    else localStorage.setItem(LOGIN_KEY, type);
+    else {
+      // 둘러보기 때 찜한 것도 로그인하면 함께 남겨요
+      const merged = new Set([...JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"), ...JSON.parse(sessionStorage.getItem(SAVED_KEY) || "[]")]);
+      localStorage.setItem(SAVED_KEY, JSON.stringify([...merged]));
+      sessionStorage.removeItem(SAVED_KEY);
+      localStorage.setItem(LOGIN_KEY, type);
+    }
     $("#login").hidden = true;
     showApp();
   })
 );
 
 $("#logout").addEventListener("click", () => {
+  if (!confirm("로그아웃할까요?")) return;
   localStorage.removeItem(LOGIN_KEY);
   sessionStorage.removeItem(LOGIN_KEY);
   showLogin();
@@ -155,7 +164,7 @@ $("#logout").addEventListener("click", () => {
 let appReady = false;
 function showApp() {
   $("#app").hidden = false;
-  if (appReady) return;
+  if (appReady) return renderBoothLists(); // 다시 로그인하면 그 사람의 찜으로 다시 그려요
   appReady = true;
   renderAll();
   startSnow();
@@ -170,13 +179,16 @@ function toggleSaved(id) {
   const on = !s.has(id);
   on ? s.add(id) : s.delete(id);
   store().setItem(SAVED_KEY, JSON.stringify([...s]));
-  toast(on ? "찜했어요" : "찜 해제");
+  const guestFirst = on && !isMember() && s.size === 1;
+  toast(guestFirst ? "찜했어요 · 로그인하면 앱을 닫아도 남아요" : on ? "찜했어요" : "찜 해제", guestFirst ? 3000 : 1400);
   renderBoothLists();
   if ($("#sheet").open) fillSheet(id);
 }
 
 // ----- 화면 그리기 -----
-const thumbHTML = (b) => (b.photo ? `<img src="images/${b.photo}" alt="" loading="lazy">` : b.emoji);
+const photoSrc = (p) => "images/" + p;
+const thumbHTML = (b) =>
+  b.photo ? `<img src="${photoSrc(b.photo)}" alt="" loading="lazy">` : icon(CATEGORIES.find((c) => c.id === b.cat).icon);
 function boothCard(b) {
   const saved = getSaved().includes(b.id);
   return `<div class="booth">
@@ -184,7 +196,7 @@ function boothCard(b) {
       <span class="thumb">${thumbHTML(b)}</span>
       <span class="name">${b.name}</span><span class="tag">${b.tag}</span>
     </button>
-    <button class="heart ${saved ? "on" : ""}" data-save="${b.id}" aria-label="${b.name} 찜" aria-pressed="${saved}">${saved ? "❤️" : "🤍"}</button>
+    <button class="heart ${saved ? "on" : ""}" data-save="${b.id}" aria-label="${b.name} 찜" aria-pressed="${saved}">${icon(saved ? "heart-on" : "heart")}</button>
   </div>`;
 }
 
@@ -215,8 +227,8 @@ $("#sheetSave").addEventListener("click", (e) => toggleSaved(Number(e.currentTar
 $("#sheetClose").addEventListener("click", () => $("#sheet").close());
 $("#sheet").addEventListener("click", (e) => { if (e.target === e.currentTarget) $("#sheet").close(); }); // 바깥 누르면 닫기
 $("#sheetMap").href = MAP_URL;
-function emptyBox(text) {
-  return `<div class="empty">${icon("empty")}${text}</div>`;
+function emptyBox(text, action = "") {
+  return `<div class="empty">${icon("empty")}${text}${action}</div>`;
 }
 
 let currentCat = "all";
@@ -230,12 +242,14 @@ function renderBoothLists() {
     (b) => (currentCat === "all" || b.cat === currentCat) &&
            (!q || (b.name + b.tag).includes(q))
   );
-  $("#booths").innerHTML = list.length ? list.map(boothCard).join("") : emptyBox("검색 결과 없음");
+  $("#booths").innerHTML = list.length
+    ? list.map(boothCard).join("")
+    : emptyBox(`"${q}" 부스가 없어요`, `<button class="btn-red empty-action" data-clear-search>전체 보기</button>`);
 
   const saved = BOOTHS.filter((b) => getSaved().includes(b.id));
   $("#saved").innerHTML = saved.length
     ? saved.map(boothCard).join("")
-    : emptyBox(isMember() ? "🤍를 눌러 저장" : "🤍를 눌러 저장<br><small>로그인하면 계속 남아요</small>");
+    : emptyBox(isMember() ? "하트를 눌러 저장" : "하트를 눌러 저장<br><small>로그인하면 계속 남아요</small>");
 
   $$(".booth [data-save]").forEach((btn) =>
     btn.addEventListener("click", () => toggleSaved(Number(btn.dataset.save)))
@@ -261,10 +275,11 @@ function renderHome() {
   $("#endDate").textContent = `${MARKET_END.getMonth() + 1}월 ${MARKET_END.getDate()}일`;
   $("#mapBtn").href = MAP_URL;
 
-  $("#quick").innerHTML = QUICK.map((k) => {
-    const f = FACTS.find((x) => x.icon === k);
-    return `<button data-goto="info">${icon(k)}<span>${f.label}</span><small>${f.value}</small></button>`;
-  }).join("");
+  $("#quick").innerHTML = QUICK.map((label) => FACTS.find((f) => f.label === label))
+    .filter((f) => f && f.value !== "확인 필요")
+    .slice(0, 3)
+    .map((f) => `<button data-goto="info">${icon(f.icon)}<span>${f.label}</span><small>${f.value}</small></button>`)
+    .join("");
 
   $("#cats").innerHTML = CATEGORIES.map(
     (c) => `<button data-cat-go="${c.id}">${icon(c.icon)}${c.name}</button>`
@@ -295,11 +310,11 @@ function renderHome() {
 
   const g = $("#gallery");
   g.innerHTML = PHOTOS.length
-    ? PHOTOS.map((p) => `<img src="images/${p}" alt="" loading="lazy">`).join("")
+    ? PHOTOS.map((p) => `<button class="photo" aria-label="사진 크게 보기"><img src="${photoSrc(p)}" alt="" loading="lazy"></button>`).join("")
     : emptyBox("사진 준비 중");
-  $$("#gallery img").forEach((img) =>
-    img.addEventListener("click", () => {
-      $("#lightbox img").src = img.src;
+  $$("#gallery .photo").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      $("#lightbox img").src = $("img", btn).src;
       $("#lightbox").hidden = false;
     })
   );
@@ -319,16 +334,24 @@ function updateStatus() {
   const h = now.getHours();
   const open = params.has("open") || (now <= end && h >= OPEN_HOUR && h < CLOSE_HOUR); // ?open → 시연용
   el.classList.toggle("open", open);
-  if (open) el.textContent = "● 영업 중";
+  if (open) el.textContent = `● 영업 중 · ${CLOSE_HOUR}:00까지`;
   else if (now > end) el.textContent = "올해 마켓 종료";
   else if (h < OPEN_HOUR) el.textContent = `${OPEN_HOUR}:00 오픈`;
   else el.textContent = "오늘 영업 종료";
 
+  // 크리스마스가 지나면 마켓 마지막 날까지 세요
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  let xmas = new Date(now.getFullYear(), 11, 25);
-  if (today > xmas) xmas = new Date(now.getFullYear() + 1, 11, 25);
-  const d = Math.round((xmas - today) / 86400000);
-  $("#dday").textContent = d === 0 ? "D-Day 🎉" : `D-${d}`;
+  const afterXmas = new Date(MARKET_END.getFullYear() - 1, 11, 26);
+  let target, label;
+  if (today >= afterXmas && today <= MARKET_END) [target, label] = [MARKET_END, "마켓 마지막 날"];
+  else {
+    target = new Date(now.getFullYear(), 11, 25);
+    if (today > target) target = new Date(now.getFullYear() + 1, 11, 25);
+    label = "크리스마스";
+  }
+  const d = Math.round((target - today) / 86400000);
+  $("#ddayLabel").textContent = label;
+  $("#dday").textContent = d === 0 ? "D-Day" : `D-${d}`;
 }
 
 function renderAll() {
@@ -343,7 +366,10 @@ function renderAll() {
 
 // ----- 탭 -----
 function goTab(name) {
-  $$(".tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  $$(".tabbar button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === name);
+    b.toggleAttribute("aria-current", b.dataset.tab === name);
+  });
   $$(".tab").forEach((t) => t.classList.toggle("active", t.id === "tab-" + name));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -352,6 +378,10 @@ document.addEventListener("click", (e) => {
   if (t) goTab(t.dataset.tab || t.dataset.goto);
   const o = e.target.closest("[data-open]");
   if (o) openSheet(Number(o.dataset.open));
+  if (e.target.closest("[data-clear-search]")) {
+    $("#search").value = query = "";
+    renderBoothLists();
+  }
 });
 
 // ----- 검색 -----
@@ -367,12 +397,12 @@ $("#search").addEventListener("input", (e) => {
 
 // ----- 토스트, 라이트박스 -----
 let toastTimer;
-function toast(msg) {
+function toast(msg, ms = 1400) {
   const t = $("#toast");
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 1400);
+  toastTimer = setTimeout(() => t.classList.remove("show"), ms);
 }
 $("#lightbox").addEventListener("click", () => ($("#lightbox").hidden = true));
 

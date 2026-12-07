@@ -20,7 +20,11 @@ css = re.sub(r'url\("(images/[^"]+\.svg)"\)', lambda m: f'url("{b64(m.group(1), 
 icons = {f[:-4]: b64("images/icons/" + f, "image/svg+xml")
          for f in sorted(os.listdir(f"{root}/images/icons")) if f.endswith(".svg")}
 js = js.replace("images/icons/${name}.svg", '${ICON_SRC[name] || ""}')
-js = "const ICON_SRC = " + json.dumps(icons) + ";\n" + js
+photos = {"market/" + f: b64("images/market/" + f, "image/jpeg")
+          for f in sorted(os.listdir(f"{root}/images/market")) if f.endswith(".jpg")}
+assert 'const photoSrc = (p) => "images/" + p;' in js, "app.js photoSrc changed; update bundle.py"
+js = js.replace('const photoSrc = (p) => "images/" + p;', 'const photoSrc = (p) => PHOTO_SRC[p] || "images/" + p;')
+js = "const ICON_SRC = " + json.dumps(icons) + ";\nconst PHOTO_SRC = " + json.dumps(photos) + ";\n" + js
 
 html = html.replace('<link rel="stylesheet" href="style.css">', "<style>\n" + css + "\n</style>")
 html = html.replace('<script src="app.js"></script>', "<script>\n" + js.replace("</script>", "<\\/script>") + "\n</script>")
