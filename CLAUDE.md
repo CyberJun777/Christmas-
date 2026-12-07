@@ -24,6 +24,7 @@ AI 활용 발표용 프로젝트. 제주 서귀포 **바이나흐튼 크리스�
 | `images/app/` | 앱 아이콘 (원본 `icon.svg`, `icon-maskable.svg`, PNG 내보낸 파일) |
 | `fonts/` | 부산단디고딕 L/M/B (woff2), 이서윤체 (woff) |
 | `docs/mockup.html`, `docs/mockup.png` | 아이폰 17 목업 6화면 + 사용자 플로우 |
+| `docs/console.html`, `docs/console.png` | "콘솔": 아이폰 17 목업 6화면 + 사용자 플로우 (Claude 디자인 캔버스 "콘솔"을 옮긴 것) |
 | `docs/screens/` | 목업에 쓰는 화면 캡처 (402×874, 2배) |
 | `tools/bundle.py` | `python3 tools/bundle.py` → `dist/weihnachten.html` 다시 만들기 |
 
