@@ -27,6 +27,7 @@ AI 활용 발표용 프로젝트. 제주 서귀포 **바이나흐튼 크리스�
 | `images/app/` | 앱 아이콘 (원본 `icon.svg`, `icon-maskable.svg`, PNG 내보낸 파일) |
 | `fonts/` | 부산단디고딕 L/M/B (woff2), 이서윤체 (woff) |
 | `docs/mockup.html`, `docs/mockup.png` | 아이폰 17 목업 6화면 + 사용자 플로우 |
+| `admin/index.html`, `preview/` | **콘솔(목업 프리뷰)**: 휴대폰 목업 안에 실제 앱을 띄움. 기기 전환(iPhone 15 Pro · mini · Galaxy S23), 스플래시 자동 전환, 처음부터, 오프라인 흉내, 사용자(처음 방문·둘러보기·로그인), 화면 플로우 노드를 누르면 그 화면으로. 알뜨르 프로젝트 프리뷰와 같은 구조. 앱은 미리보기 안에서만 `wn:*` 메시지를 주고받는다 (`app.js` 맨 아래) |
 | `docs/console.html`, `docs/console.png` | "콘솔": 아이폰 17 목업 6화면 + 사용자 플로우 (Claude 디자인 캔버스 "콘솔"을 옮긴 것) |
 | `docs/screens/` | 목업에 쓰는 화면 캡처 (402×874, 2배) |
 | `tools/bundle.py` | `python3 tools/bundle.py` → `dist/weihnachten.html` 다시 만들기 |

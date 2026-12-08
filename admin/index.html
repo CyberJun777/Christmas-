@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>콘솔 · Weihnachten</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="../preview/preview.css" />
+</head>
+<body>
+  <header class="pv-header">
+    <div>
+      <strong>콘솔</strong>
+      <span class="pv-sub">Weihnachten</span>
+      <span class="pv-badge">목업 프리뷰</span>
+    </div>
+    <div class="pv-controls">
+      <span class="pv-device" id="deviceInfo">iPhone 15 Pro · 393 × 852</span>
+      <label><input type="checkbox" id="autoToggle" checked /> 스플래시 자동 전환</label>
+      <button id="restartBtn">처음부터</button>
+      <label title="실제로 끊지 않고, 앱이 인터넷이 끊긴 것처럼 보이게 합니다"><input type="checkbox" id="offlineToggle" /> 오프라인 흉내</label>
+      <label class="pv-auth">사용자 <select id="authSelect" title="앱의 로그인 상태 (데모)"><option value="first">처음 방문</option><option value="guest">둘러보기</option><option value="user">로그인</option></select></label>
+      <select id="scaleSelect">
+        <option value="fit">화면에 맞춤</option>
+        <option value="1">100%</option>
+        <option value="0.75">75%</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="pv-stage" id="stage">
+    <div class="pv-current">현재 화면: <b id="currentName">스플래시</b></div>
+    <div class="pv-phone-wrap" id="phoneWrap">
+      <div class="pv-phone" id="phone" data-device="iphone15pro" data-platform="ios">
+        <span class="pv-btn pv-btn-1"></span>
+        <span class="pv-btn pv-btn-2"></span>
+        <span class="pv-btn pv-btn-3"></span>
+        <span class="pv-btn pv-btn-4"></span>
+        <div class="pv-screen">
+          <iframe id="appFrame" src="../index.html?open" title="앱 화면"></iframe>
+          <div class="pv-statusbar">
+            <span class="pv-time">9:41</span>
+            <span class="pv-icons">
+              <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .4 10.4 10.4 0 0 0 .8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.3-1.3A6.6 6.6 0 0 0 8 4a6.6 6.6 0 0 0-4.7 1.8l1.3 1.3A4.8 4.8 0 0 1 8 5.8Zm0 3.5L5.9 7.8a3 3 0 0 1 4.2 0L8 9.9Z"/></svg>
+              <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4Z" opacity=".4"/></svg>
+            </span>
+          </div>
+          <div class="pv-cutout"></div>
+          <div class="pv-home-indicator"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pv-flow">
+    <div class="pv-flow-head">
+      <h2>화면 플로우</h2>
+      <p>화면(노드)을 누르면 휴대폰이 그 화면으로 바뀝니다. 지금 화면은 검게 표시돼요.</p>
+    </div>
+    <div class="pv-flow-scroll">
+      <ol class="fl-board">
+        <!-- ① 들어오기 -->
+        <li class="fl-stage">
+          <h3><b>1</b>들어오기</h3>
+          <button class="node" data-target="splash"><small>1</small>스플래시</button>
+          <span class="fl-link" id="e-auto">처음 방문</span>
+          <button class="node" data-target="login"><small>2</small>로그인</button>
+          <span class="fl-link"><i id="e-social">SNS 로그인</i> · <i id="e-guest">둘러보기</i></span>
+          <p class="fl-note" id="e-return">로그인한 적 있으면 스플래시에서 바로 홈으로</p>
+        </li>
+        <li class="fl-next" aria-hidden="true">›</li>
+        <!-- ② 홈 -->
+        <li class="fl-stage">
+          <h3><b>2</b>홈</h3>
+          <button class="node main" data-target="home"><small>3</small>홈</button>
+          <p class="fl-note">영업 중 · 길찾기 · 카테고리 · 추천 · 기분별 추천 · 사진</p>
+        </li>
+        <li class="fl-next" aria-hidden="true">›</li>
+        <!-- ③ 하단 탭 -->
+        <li class="fl-stage">
+          <h3><b>3</b>탭 <em>하단 탭</em></h3>
+          <button class="node" data-target="explore"><small>4</small>둘러보기</button>
+          <p class="fl-note">검색 · 카테고리 칩</p>
+          <button class="node" data-target="saved"><small>5</small>찜</button>
+          <p class="fl-note">둘러보기는 앱을 닫으면 사라져요</p>
+          <button class="node" data-target="info"><small>6</small>정보</button>
+          <p class="fl-note">장소 · 기간 · 시간 · D-day</p>
+        </li>
+        <li class="fl-next" aria-hidden="true">›</li>
+        <!-- ④ 부스 -->
+        <li class="fl-stage memory">
+          <h3><b>4</b>부스</h3>
+          <button class="node" data-target="booth"><small>7</small>부스 상세</button>
+          <p class="fl-note">부스 카드나 추천을 누르면 아래에서 올라와요 · 찜하기 · 길찾기</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+  <footer class="pv-dock">
+    <span class="pv-dock-label">미리보기 기기</span>
+    <div class="pv-seg" id="deviceSeg">
+      <button data-device="iphone15pro">iPhone 15 Pro<small>393×852</small></button>
+      <button data-device="iphone13mini">iPhone mini<small>375×812</small></button>
+      <button data-device="galaxys23">Galaxy S23<small>360×780</small></button>
+    </div>
+  </footer>
+
+  <script src="../preview/preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+/* 프리뷰 환경 스타일 (앱 디자인과 무관) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background: #f2f2f4;
+  color: #333;
+}
+button, select { font: inherit; }
+
+/* ---------- 헤더 ---------- */
+.pv-header {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 12px 24px;
+  background: #fff; border-bottom: 1px solid #e2e2e6;
+  font-size: 14px;
+}
+.pv-sub { margin-left: 8px; color: #888; }
+.pv-badge {
+  margin-left: 8px; padding: 2px 8px; border-radius: 10px;
+  background: #eee; color: #777; font-size: 12px;
+}
+.pv-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; }
+.pv-device { color: #888; }
+.pv-controls button, .pv-controls select {
+  padding: 5px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer;
+}
+
+/* ---------- 스테이지 ---------- */
+.pv-stage { display: flex; flex-direction: column; align-items: center; padding: 20px 0 32px; }
+.pv-current { font-size: 13px; color: #777; margin-bottom: 14px; }
+.pv-phone-wrap { position: relative; scroll-margin-top: 150px; } /* 맨 위 고정 머리줄에 가리지 않게 */
+
+/* ---------- 기기 목업 (치수는 preview.js의 DEVICES에서 CSS 변수로 주입) ---------- */
+.pv-phone {
+  --w: 393px; --h: 852px; --bezel: 12px; --radius: 68px; --screen-radius: 56px;
+  --frame: #8d8a86; --frame-dark: #4a4846;
+  position: absolute; top: 0; left: 0;
+  width: calc(var(--w) + var(--bezel) * 2);
+  height: calc(var(--h) + var(--bezel) * 2);
+  padding: var(--bezel);
+  border-radius: var(--radius);
+  background: #1b1b1d;
+  box-shadow:
+    0 0 0 2px var(--frame),
+    0 0 0 4px var(--frame-dark),
+    0 30px 60px rgba(0,0,0,.25);
+  transform-origin: top left;
+}
+.pv-phone[data-device="iphone13mini"] { --frame: #c9ccd1; --frame-dark: #8f949b; } /* 알루미늄 */
+.pv-phone[data-device="galaxys23"]    { --frame: #3a3a3c; --frame-dark: #232325; background: #0c0c0d; }
+
+.pv-btn { position: absolute; width: 4px; background: #6f6c69; border-radius: 2px; }
+/* iOS: 왼쪽 액션/무음·볼륨, 오른쪽 전원 */
+[data-platform="ios"] .pv-btn-1 { left: -6px; top: 140px; height: 32px; }
+[data-platform="ios"] .pv-btn-2 { left: -6px; top: 200px; height: 60px; }
+[data-platform="ios"] .pv-btn-3 { left: -6px; top: 274px; height: 60px; }
+[data-platform="ios"] .pv-btn-4 { right: -6px; top: 230px; height: 96px; }
+/* Android(S23): 오른쪽에 볼륨·전원 */
+[data-platform="android"] .pv-btn-1 { right: -6px; top: 180px; height: 90px; }
+[data-platform="android"] .pv-btn-2 { right: -6px; top: 300px; height: 50px; }
+[data-platform="android"] .pv-btn-3,
+[data-platform="android"] .pv-btn-4 { display: none; }
+
+.pv-screen {
+  position: relative;
+  width: var(--w); height: var(--h);
+  border-radius: var(--screen-radius);
+  overflow: hidden;
+  background: #fff;
+}
+.pv-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* 카메라 컷아웃 */
+.pv-cutout { position: absolute; left: 50%; transform: translateX(-50%); background: #000; pointer-events: none; }
+[data-device="iphone15pro"] .pv-cutout { top: 11px; width: 126px; height: 37px; border-radius: 20px; }           /* 다이내믹 아일랜드 */
+[data-device="iphone13mini"] .pv-cutout { top: 0; width: 150px; height: 32px; border-radius: 0 0 20px 20px; }   /* 노치 */
+[data-device="galaxys23"] .pv-cutout { top: 10px; width: 12px; height: 12px; border-radius: 50%; }             /* 펀치홀 */
+
+/* 상태바 */
+.pv-statusbar {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  color: #000; pointer-events: none;
+}
+[data-device="iphone15pro"] .pv-statusbar { height: 54px; padding: 4px 34px 0 50px; font-size: 17px; font-weight: 600; }
+[data-device="iphone13mini"] .pv-statusbar { height: 44px; padding: 2px 22px 0 34px; font-size: 15px; font-weight: 600; }
+[data-device="galaxys23"] .pv-statusbar { height: 32px; padding: 0 18px 0 22px; font-size: 13px; font-weight: 500; }
+.pv-phone[data-statusbar="light"] .pv-statusbar { color: #fff; }
+.pv-phone[data-statusbar="light"] .pv-home-indicator { background: rgba(255,255,255,.85); }
+.pv-phone[data-statusbar="light"]:not([data-screen="splash"]):not([data-screen="login"]) .pv-home-indicator { background: #000; } /* 아래쪽이 밝은 화면 */
+.pv-statusbar, .pv-home-indicator { transition: color .4s, background-color .4s; }
+.pv-icons { display: flex; gap: 6px; align-items: center; }
+.pv-icons svg { fill: currentColor; }
+[data-platform="android"] .pv-icons svg { transform: scale(.85); }
+
+/* 하단 내비게이션 */
+.pv-home-indicator {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  width: 134px; height: 5px; border-radius: 3px; background: #000;
+  pointer-events: none;
+}
+[data-device="iphone13mini"] .pv-home-indicator { width: 128px; }
+[data-device="galaxys23"] .pv-home-indicator { bottom: 8px; width: 96px; height: 4px; background: #444; } /* 제스처 바 */
+
+/* ---------- 하단 기기 전환 독 ---------- */
+body { padding-bottom: 72px; }
+.pv-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  height: 60px;
+  background: #fff; border-top: 1px solid #e2e2e6;
+  font-size: 13px;
+}
+.pv-dock-label { color: #888; }
+.pv-seg { display: flex; padding: 3px; border-radius: 10px; background: #eeeef0; }
+.pv-seg button {
+  display: flex; align-items: baseline; gap: 6px;
+  padding: 7px 14px; border: 0; border-radius: 8px;
+  background: transparent; color: #666; cursor: pointer;
+}
+.pv-seg button small { font-size: 11px; color: #aaa; }
+.pv-seg button.active { background: #fff; color: #222; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+/* ---------- 플로우차트 ---------- */
+.pv-flow {
+  margin: 0 24px 24px;
+  padding: 20px 24px 24px;
+  background: #fff; border: 1px solid #e2e2e6; border-radius: 12px;
+}
+.pv-flow-head h2 { font-size: 16px; }
+.pv-flow-head p { font-size: 13px; color: #888; margin-top: 4px; }
+.pv-flow-scroll { overflow-x: auto; margin-top: 16px; padding-bottom: 4px; }
+
+/* 단계 칸: 들어오기 → 홈 → 탭 → 부스 */
+.fl-board {
+  list-style: none; display: flex; align-items: stretch; gap: 6px;
+  min-width: 760px; max-width: 1100px; margin: 0 auto;
+}
+.fl-stage {
+  flex: 1 1 0; min-width: 168px;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 14px 16px; border-radius: 12px;
+  background: #f6f6f8; border: 1px solid #ececf0;
+}
+.fl-stage.memory { background: #fbf6ee; border-color: #efe4d2; }
+.fl-stage h3 {
+  align-self: stretch; display: flex; align-items: center; gap: 8px;
+  margin-bottom: 12px; font-size: 13.5px; color: #444;
+}
+.fl-stage h3 b {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%; background: #444; color: #fff; font-size: 11px;
+}
+.fl-stage h3 em { font-style: normal; font-weight: 400; font-size: 11.5px; color: #999; }
+.fl-next { align-self: center; font-size: 22px; color: #bbb; padding: 0 2px; }
+
+/* 칸 안의 연결: 아래 화살표 + 이름표 (전환에 쓰이면 잠깐 진하게) */
+.fl-link {
+  position: relative; display: block; margin: 4px 0; padding: 14px 0 14px 14px;
+  font-size: 11.5px; color: #888;
+}
+.fl-link::before { content: ""; position: absolute; left: 4px; top: 2px; bottom: 6px; width: 1.5px; background: #b5b5b5; }
+.fl-link::after { content: ""; position: absolute; left: 1px; bottom: 2px; border: 4px solid transparent; border-top: 6px solid #b5b5b5; border-bottom: 0; }
+.fl-link i { font-style: normal; }
+.fl-label { margin: 14px 0 6px; font-size: 11.5px; color: #999; }
+.fl-note { margin: 5px 0 10px; font-size: 11.5px; line-height: 1.45; color: #999; text-align: center; word-break: keep-all; }
+.fl-note:last-child { margin-bottom: 0; }
+.fl-link.flash, .fl-link i.flash, .fl-note.flash { color: #222; font-weight: 700; }
+.fl-link.flash::before { background: #222; }
+.fl-link.flash::after { border-top-color: #222; }
+.fl-link, .fl-link i, .fl-note { transition: color .2s; }
+
+.node {
+  position: relative;
+  width: 100%; max-width: 170px; height: 52px; flex: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 1.5px solid #999; border-radius: 10px;
+  background: #fff; font-size: 14px; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.node small { font-size: 10px; color: #999; }
+.node:hover { border-color: #333; }
+.node.main { border-width: 2px; border-color: #666; font-weight: 600; }
+.node.active { background: #222; border-color: #222; color: #fff; }
+.node.active small { color: #bbb; }
+.node.todo { border-style: dashed; border-color: #c4c4c4; color: #aaa; cursor: default; }
+
+/* 사용자 상태 선택 */
+.pv-auth { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #555; }
+.pv-auth select { padding: 6px 8px; border: 1px solid #ccc; border-radius: 8px; background: #fff; font: inherit; }

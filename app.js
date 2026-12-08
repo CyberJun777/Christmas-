@@ -117,30 +117,34 @@ function hydrateIcons(root = document) {
 const icon = (name) => `<span data-icon="${name}"></span>`;
 
 // ----- 흐름: 스플래시 → 로그인 → 메인 -----
-function start() {
-  const loggedIn = localStorage.getItem(LOGIN_KEY);
+let splashDone = false;
+let autoSplash = true; // 미리보기 화면에서 끌 수 있어요
+let splashWait = 2200;
+function leaveSplash() {
+  if (splashDone) return;
+  splashDone = true;
   const splash = $("#splash");
-  const wait = loggedIn ? 900 : 2200; // 다시 온 사람은 짧게
-  let done = false;
-  const next = () => {
-    if (done) return;
-    done = true;
-    splash.classList.add("hide");
-    setTimeout(() => (splash.hidden = true), 500);
-    loggedIn ? showApp() : showLogin();
-  };
-  splash.addEventListener("click", next); // 눌러서 건너뛰기
-  setTimeout(next, wait);
+  splash.classList.add("hide");
+  setTimeout(() => (splash.hidden = true), 500);
+  localStorage.getItem(LOGIN_KEY) ? showApp() : showLogin();
+}
+function start() {
+  splashWait = localStorage.getItem(LOGIN_KEY) ? 900 : 2200; // 다시 온 사람은 짧게
+  $("#splash").addEventListener("click", leaveSplash); // 눌러서 건너뛰기
+  setTimeout(() => autoSplash && leaveSplash(), splashWait);
+  report("splash");
 }
 
 function showLogin() {
   $("#app").hidden = true;
   $("#login").hidden = false;
+  report("login");
 }
 
 $$("[data-login]").forEach((btn) =>
   btn.addEventListener("click", () => {
     const type = btn.dataset.login;
+    if (inPreview) parent.postMessage({ type: "wn:transition", via: type === "guest" ? "guest" : "social" }, "*");
     if (type === "guest") sessionStorage.setItem(LOGIN_KEY, "guest");
     else {
       // 둘러보기 때 찜한 것도 로그인하면 함께 남겨요
@@ -164,6 +168,7 @@ $("#logout").addEventListener("click", () => {
 let appReady = false;
 function showApp() {
   $("#app").hidden = false;
+  report(currentTab);
   if (appReady) return renderBoothLists(); // 다시 로그인하면 그 사람의 찜으로 다시 그려요
   appReady = true;
   renderAll();
@@ -222,7 +227,9 @@ function fillSheet(id) {
 function openSheet(id) {
   fillSheet(id);
   $("#sheet").showModal();
+  report("booth");
 }
+$("#sheet").addEventListener("close", () => report(currentTab));
 $("#sheetSave").addEventListener("click", (e) => toggleSaved(Number(e.currentTarget.dataset.save)));
 $("#sheetClose").addEventListener("click", () => $("#sheet").close());
 $("#sheet").addEventListener("click", (e) => { if (e.target === e.currentTarget) $("#sheet").close(); }); // 바깥 누르면 닫기
@@ -365,7 +372,10 @@ function renderAll() {
 }
 
 // ----- 탭 -----
+let currentTab = "home";
 function goTab(name) {
+  currentTab = name;
+  report(name);
   $$(".tabbar button").forEach((b) => {
     b.classList.toggle("active", b.dataset.tab === name);
     b.toggleAttribute("aria-current", b.dataset.tab === name);
@@ -462,6 +472,62 @@ $("#installBtn").addEventListener("click", async () => {
   }
 });
 addEventListener("appinstalled", () => ($("#installBtn").hidden = true));
+
+// ----- 오프라인 표시 -----
+let fakeOffline = false;
+function updateOnline() {
+  $("#offline").hidden = navigator.onLine && !fakeOffline;
+}
+addEventListener("online", updateOnline);
+addEventListener("offline", updateOnline);
+updateOnline();
+
+// ----- 미리보기(관리자 화면)와 주고받기: 앱을 그냥 열면 아무 일도 안 해요 -----
+const inPreview = window.parent !== window;
+function authMode() {
+  return localStorage.getItem(LOGIN_KEY) ? "user" : sessionStorage.getItem(LOGIN_KEY) ? "guest" : "first";
+}
+function report(id) {
+  if (inPreview) parent.postMessage({ type: "wn:screen", id, auth: authMode() }, "*");
+}
+function previewGo(id) {
+  if (id === "splash") return location.reload();
+  if ($("#sheet").open) $("#sheet").close();
+  splashDone = true;
+  $("#splash").hidden = true;
+  if (id === "login") return showLogin();
+  if (authMode() === "first") sessionStorage.setItem(LOGIN_KEY, "guest");
+  $("#login").hidden = true;
+  showApp();
+  if (id === "booth") {
+    goTab("explore");
+    openSheet(BOOTHS[0].id);
+  } else goTab(id);
+}
+if (inPreview) {
+  addEventListener("message", (e) => {
+    if (e.source !== parent) return;
+    const m = e.data || {};
+    if (m.type === "wn:go") previewGo(m.id);
+    if (m.type === "wn:auto") {
+      autoSplash = m.value;
+      if (autoSplash && !splashDone) setTimeout(() => autoSplash && leaveSplash(), splashWait);
+    }
+    if (m.type === "wn:offline") { fakeOffline = m.value; updateOnline(); }
+    if (m.type === "wn:device") {
+      document.documentElement.style.setProperty("--sat", m.safeTop + "px");
+      document.documentElement.style.setProperty("--sab", m.safeBottom + "px");
+    }
+    if (m.type === "wn:auth") {
+      localStorage.removeItem(LOGIN_KEY);
+      sessionStorage.removeItem(LOGIN_KEY);
+      if (m.mode === "first") return location.reload();
+      if (m.mode === "user") localStorage.setItem(LOGIN_KEY, "kakao");
+      else sessionStorage.setItem(LOGIN_KEY, "guest");
+      previewGo(splashDone && !$("#app").hidden ? currentTab : "home");
+    }
+  });
+}
 
 hydrateIcons();
 start();
