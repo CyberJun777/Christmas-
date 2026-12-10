@@ -55,18 +55,18 @@ const HOURS = { "야외": OUTDOOR, "실내": "10:30 –" };
 // zone: "야외" 또는 "실내", spot: 마켓 안 위치. 모르면 "" → 화면에 안 나와요
 const B = (id, cat, name, tag, spot, more = {}) => ({ id, cat, name, tag, spot, zone: id <= 30 ? "야외" : "", photo: "", ...more });
 const BOOTHS = [
-  B(1,  "food",  "박물관 공식부스", "뱅쇼 · 한정판 오너먼트", "주차장 앞 첫 줄", { featured: true }),
+  B(1,  "food",  "박물관 공식부스", "뱅쇼 · 한정판 오너먼트", "주차장 앞 첫 줄", { featured: true, photo: "market/booth01-gluehwein.jpg" }),
   B(2,  "goods", "산타클로젯",     "잡화",                 "주차장 앞 첫 줄"),
   B(3,  "goods", "월정스캔들",     "무드등 · 크리스마스 잡화", "주차장 앞 둘째 줄"),
   B(4,  "craft", "ROH쥬얼리",     "실버쥬얼리 · 매듭공예",   "주차장 앞 둘째 줄"),
   B(5,  "craft", "니트홀릭",       "손뜨개 · 액세서리",      "주차장 앞 둘째 줄"),
-  B(6,  "goods", "마트료미술점",   "마트료시카 · 러시아 잡화", "주차장 쪽 끝", { featured: true }),
+  B(6,  "goods", "마트료미술점",   "마트료시카 · 러시아 잡화", "주차장 쪽 끝", { featured: true, photo: "market/booth06-matryoshka.jpg" }),
   B(7,  "craft", "바늘공작소",     "핸드메이드 인형 · 패브릭", "주차장 쪽 끝"),
   B(8,  "food",  "마담나탈리소셜클럽", "와인 등 주류",         "비자나무 오른쪽"),
   B(9,  "craft", "INANI",         "유리공예",              "비자나무 오른쪽"),
-  B(10, "craft", "나무비제주",     "캔들 · 방향제 · 리스",    "비자나무 오른쪽"),
+  B(10, "craft", "나무비제주",     "캔들 · 방향제 · 리스",    "비자나무 오른쪽", { photo: "market/booth10-namubi.jpg" }),
   B(11, "goods", "쭈니하니",       "크리스마스 소품 · 잡화",  "비자나무 오른쪽"),
-  B(12, "craft", "하나아토",       "레진 액세서리 · 블럭",    "마당 가운데"),
+  B(12, "craft", "하나아토",       "레진 액세서리 · 블럭",    "마당 가운데", { photo: "market/booth12-hanaato.jpg" }),
   B(13, "craft", "달님",          "가죽공예 · 업사이클링 유리잔", "마당 가운데"),
   B(14, "goods", "루돌프선물보따리", "크리스마스 잠옷",        "마당 가운데"),
   B(15, "craft", "제재공간",       "목공예 · 반려동물 뜨개",   "마당 가운데"),
@@ -89,9 +89,9 @@ const BOOTHS = [
   B(32, "food",  "예거가르텐",     "체험 · 와플 · 뱅쇼",      "박물관 왼쪽 건물", { featured: true }),
   B(33, "goods", "1225",          "의류 · 잡화",            "예거가르텐 아래 건물"),
   B(34, "food",  "리지코티지",     "쿠키 · 카페",            "도로 쪽 건물", { featured: true }),
-  B(35, "goods", "산타스토어 · 시간여행자의집", "1층 크리스마스 잡화 · 2층 빈티지숍", "마당 아래 왼쪽 건물"),
-  B(36, "goods", "토마스하우스",   "미니카 · 피규어",         "마당 아래 오른쪽 건물"),
-  B(37, "sight", "50살 비자나무",  "마당 한가운데 큰 나무",    "마당 한가운데", { featured: true }),
+  B(35, "goods", "산타스토어 · 시간여행자의집", "1층 크리스마스 잡화 · 2층 빈티지숍", "마당 아래 왼쪽 건물", { photo: "market/santa-store.jpg" }),
+  B(36, "goods", "토마스하우스",   "미니카 · 피규어",         "마당 아래 오른쪽 건물", { photo: "market/thomas-house.jpg" }),
+  B(37, "sight", "50살 비자나무",  "마당 한가운데 큰 나무",    "마당 한가운데", { featured: true, photo: "market/bija-tree.jpg" }),
 ];
 
 // 기분별 추천 (짧게) — booths: 누르면 바로 열리는 부스 번호
@@ -144,7 +144,7 @@ const FACTS = [
 const QUICK = ["야외", "실내", "입장료", "주차", "가게"];
 
 // 갤러리 사진 — images 폴더 파일 이름
-const PHOTOS = ["market/snowglobes.jpg", "market/gluehwein.jpg", "market/indoor-tree.jpg"];
+const PHOTOS = ["market/night-market.jpg", "market/snowglobes.jpg", "market/gluehwein.jpg", "market/snowglobe-shop.jpg", "market/museum-tree.jpg", "market/museum-ornaments.jpg", "market/wood-village.jpg", "market/indoor-tree.jpg"];
 
 // =====================================================
 //  동작 코드
