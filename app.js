@@ -50,29 +50,83 @@ const CATEGORIES = [
 // 구역별 영업 시간 (부스 zone과 이름이 같아야 해요)
 const HOURS = { "야외": OUTDOOR, "실내": "10:30 –" };
 
-// 부스 — 업체 명단과 배치도는 공개된 게 없어요(2026-12 검색). 품목은 기사·답사로 확인한 것
+// 부스 — 2026 현장 "크리스마스마켓 안내도"를 옮겼어요. 1–30은 안내도 부스 번호 그대로
 // photo에 images 폴더 사진 파일 이름을 넣으면 사진이, 없으면 분류 아이콘이 나와요
 // zone: "야외" 또는 "실내", spot: 마켓 안 위치. 모르면 "" → 화면에 안 나와요
-// map: 지도 위 핀 자리 (아래 지도 그림의 x, y). 없으면 핀이 안 나와요
+const B = (id, cat, name, tag, spot, more = {}) => ({ id, cat, name, tag, spot, zone: id <= 30 ? "야외" : "", photo: "", ...more });
 const BOOTHS = [
-  { id: 1, cat: "food",  name: "뱅쇼",         tag: "따뜻한 와인",   photo: "market/gluehwein.jpg", zone: "야외", spot: "박물관 앞마당", featured: true, map: [150, 150] },
-  { id: 2, cat: "food",  name: "독일 간식",     tag: "프레첼 · 소시지", photo: "", zone: "야외", spot: "박물관 앞마당", featured: true, map: [190, 170] },
-  { id: 3, cat: "food",  name: "핫초코",        tag: "커피 · 코코아",  photo: "", zone: "야외", spot: "박물관 앞마당", map: [230, 150] },
-  { id: 4, cat: "goods", name: "오너먼트",      tag: "트리 장식",     photo: "market/ornament.jpg", zone: "야외", spot: "박물관 앞마당", featured: true, map: [130, 190] },
-  { id: 5, cat: "goods", name: "빈티지 소품",    tag: "유럽풍 인테리어", photo: "", zone: "야외", spot: "박물관 앞마당", map: [270, 175] },
-  { id: 6, cat: "craft", name: "제주 작가 공예", tag: "핸드메이드",     photo: "", zone: "야외", spot: "박물관 앞마당", featured: true, map: [160, 200] },
-  { id: 7, cat: "craft", name: "랜덤 선물 박스", tag: "깜짝 선물",      photo: "", zone: "야외", spot: "박물관 앞마당", map: [240, 200] },
-  { id: 8, cat: "sight", name: "크리스마스 박물관", tag: "10:30부터 실내 · 1,000원", photo: "market/indoor-tree.jpg", zone: "실내", spot: "앞마당 안쪽 건물", map: [200, 62] },
-  { id: 9, cat: "sight", name: "조명 포토존",    tag: "17시 이후 추천",  photo: "", zone: "야외", spot: "입구 나무길", featured: true, map: [300, 262] },
+  B(1,  "food",  "박물관 공식부스", "뱅쇼 · 한정판 오너먼트", "주차장 앞 첫 줄", { featured: true }),
+  B(2,  "goods", "산타클로젯",     "잡화",                 "주차장 앞 첫 줄"),
+  B(3,  "goods", "월정스캔들",     "무드등 · 크리스마스 잡화", "주차장 앞 둘째 줄"),
+  B(4,  "craft", "ROH쥬얼리",     "실버쥬얼리 · 매듭공예",   "주차장 앞 둘째 줄"),
+  B(5,  "craft", "니트홀릭",       "손뜨개 · 액세서리",      "주차장 앞 둘째 줄"),
+  B(6,  "goods", "마트료미술점",   "마트료시카 · 러시아 잡화", "주차장 쪽 끝", { featured: true }),
+  B(7,  "craft", "바늘공작소",     "핸드메이드 인형 · 패브릭", "주차장 쪽 끝"),
+  B(8,  "food",  "마담나탈리소셜클럽", "와인 등 주류",         "비자나무 오른쪽"),
+  B(9,  "craft", "INANI",         "유리공예",              "비자나무 오른쪽"),
+  B(10, "craft", "나무비제주",     "캔들 · 방향제 · 리스",    "비자나무 오른쪽"),
+  B(11, "goods", "쭈니하니",       "크리스마스 소품 · 잡화",  "비자나무 오른쪽"),
+  B(12, "craft", "하나아토",       "레진 액세서리 · 블럭",    "마당 가운데"),
+  B(13, "craft", "달님",          "가죽공예 · 업사이클링 유리잔", "마당 가운데"),
+  B(14, "goods", "루돌프선물보따리", "크리스마스 잠옷",        "마당 가운데"),
+  B(15, "craft", "제재공간",       "목공예 · 반려동물 뜨개",   "마당 가운데"),
+  B(16, "craft", "테리베리스",     "뜨개 제품 · 잡화",        "마당 가운데 오른쪽"),
+  B(17, "craft", "글라글라스",     "스테인드글라스 · 잡화",    "마당 가운데 오른쪽"),
+  B(18, "goods", "제주로망스",     "스노우볼 · 오르골",       "산타스토어 앞", { featured: true }),
+  B(19, "goods", "오마이제주",     "의류 · 패션 소품",        "산타스토어 앞"),
+  B(20, "food",  "해수네",        "농산물 · 감귤칩 · 양말목",  "토마스하우스 앞"),
+  B(21, "food",  "온정푸드",       "건어물 · 건과일 · 스낵",   "토마스하우스 앞"),
+  B(22, "food",  "제주자연초",     "발효식초 · 과일청 · 시럽",  "토마스하우스 앞"),
+  B(23, "craft", "숲속나무공방",   "목공예",                "토마스하우스 앞"),
+  B(24, "craft", "크림앤페이퍼",   "케이크토퍼 · 크리스마스카드", "도로 쪽 아래"),
+  B(25, "goods", "로우하이",       "아기 의류 · 소품",        "도로 쪽 아래"),
+  B(26, "craft", "실버라이닝B",    "금속 오브제 · 실버쥬얼리",  "도로 쪽 아래"),
+  B(27, "craft", "소꿉놀이",       "핸드메이드 패브릭 · 앞치마", "산타스토어 왼쪽 아래"),
+  B(28, "craft", "사이공방",       "탄생석 · 원석 · 액세서리",  "산타스토어 왼쪽 아래"),
+  B(29, "goods", "가가멜",        "크리스마스 선물 · 장난감",  "산타스토어 왼쪽 아래"),
+  B(30, "goods", "스윗한홍가",     "슈링클즈 · 오너먼트 · 잡화", "산타스토어 왼쪽"),
+  B(31, "sight", "크리스마스 박물관", "10:30부터 · 1,000원",    "입구 바로 앞 건물", { zone: "실내", photo: "market/indoor-tree.jpg", featured: true }),
+  B(32, "food",  "예거가르텐",     "체험 · 와플 · 뱅쇼",      "박물관 왼쪽 건물", { featured: true }),
+  B(33, "goods", "1225",          "의류 · 잡화",            "예거가르텐 아래 건물"),
+  B(34, "food",  "리지코티지",     "쿠키 · 카페",            "도로 쪽 건물", { featured: true }),
+  B(35, "goods", "산타스토어 · 시간여행자의집", "1층 크리스마스 잡화 · 2층 빈티지숍", "마당 아래 왼쪽 건물"),
+  B(36, "goods", "토마스하우스",   "미니카 · 피규어",         "마당 아래 오른쪽 건물"),
+  B(37, "sight", "50살 비자나무",  "마당 한가운데 큰 나무",    "마당 한가운데", { featured: true }),
 ];
 
 // 기분별 추천 (짧게) — booths: 누르면 바로 열리는 부스 번호
 const MOODS = [
-  { name: "추워요",  icon: "mood-cold",   text: "뱅쇼 한 잔 → 실내 박물관",   booths: [1, 8] },
-  { name: "배고파요", icon: "mood-hungry", text: "독일 간식 + 뱅쇼",          booths: [2, 1] },
-  { name: "선물",    icon: "mood-gift",   text: "제주 작가 공예 → 랜덤 박스", booths: [6, 7] },
-  { name: "인생샷",  icon: "mood-photo",  text: "17시 이후 조명 포토존",      booths: [9] },
+  { name: "추워요",  icon: "mood-cold",   text: "뱅쇼 한 잔 → 실내 박물관",      booths: [1, 32, 31] },
+  { name: "배고파요", icon: "mood-hungry", text: "와플 · 쿠키 · 제주 간식",       booths: [32, 34, 21] },
+  { name: "선물",    icon: "mood-gift",   text: "스노우볼 · 마트료시카 · 장난감", booths: [18, 6, 29] },
+  { name: "인생샷",  icon: "mood-photo",  text: "비자나무 · 박물관 앞",          booths: [37, 31] },
 ];
+
+// 지도 — 안내도를 보고 다시 그린 좌표 (지도 그림 0–414 × 0–250)
+// 줄 부스: 가운데 선의 시작점·끝점, 두께. 칸은 ids 순서대로 고르게 나눠요
+const MAP_ROWS = [
+  { ids: [1, 2],          from: [219, 65],  to: [274, 101], w: 16 },
+  { ids: [3, 4, 5],       from: [280, 111], to: [313, 132], w: 9 },
+  { ids: [6, 7],          from: [328, 144], to: [328, 183], w: 10 },
+  { ids: [8, 9],          from: [216, 111], to: [216, 168], w: 9.5 },
+  { ids: [10, 11],        from: [226, 111], to: [226, 168], w: 9.5 },
+  { ids: [12, 13],        from: [253, 130], to: [253, 168], w: 10 },
+  { ids: [14, 15],        from: [263, 130], to: [263, 168], w: 10 },
+  { ids: [16, 17],        from: [282, 158], to: [302, 158], w: 19 },
+  { ids: [18, 19],        from: [153, 186], to: [220, 186], w: 9 },
+  { ids: [20, 21, 22, 23], from: [244, 187], to: [311, 187], w: 10 },
+  { ids: [24, 25, 26],    from: [66, 191],  to: [48, 224],  w: 10 },
+  { ids: [27, 28, 29],    from: [52, 234],  to: [92, 234],  w: 9 },
+  { ids: [30],            from: [99, 208],  to: [99, 228],  w: 10 },
+];
+// 건물: 꼭짓점들
+const MAP_BUILDINGS = {
+  32: [[108, 109], [130, 82], [159, 104], [140, 131]],
+  33: [[87, 136], [108, 109], [140, 131], [121, 159]],
+  34: [[66, 166], [82, 147], [115, 171], [99, 190]],
+  35: [[108, 197], [197, 197], [197, 239], [108, 239]],
+  36: [[210, 198], [292, 198], [292, 240], [210, 240]],
+};
 
 // 정보 (확인 안 된 건 "확인 필요"로 두고 나중에 채워요)
 const FACTS = [
@@ -206,7 +260,7 @@ function boothCard(b) {
   return `<div class="booth">
     <button class="booth-open" data-open="${b.id}">
       <span class="thumb">${thumbHTML(b)}</span>
-      <span class="name">${b.name}</span><span class="tag">${b.tag}</span>
+      <span class="name">${b.name}</span><span class="tag">${b.id <= 30 ? b.id + "번 · " : ""}${b.tag}</span>
     </button>
     <button class="heart ${saved ? "on" : ""}" data-save="${b.id}" aria-label="${b.name} 찜" aria-pressed="${saved}">${icon(saved ? "heart-on" : "heart")}</button>
   </div>`;
@@ -219,7 +273,8 @@ function fillSheet(id) {
   const saved = getSaved().includes(id);
   $("#sheetThumb").innerHTML = thumbHTML(b);
   $("#sheetName").textContent = b.name;
-  $("#sheetTag").textContent = b.tag;
+  $("#sheetTag").textContent = (b.id <= 30 ? b.id + "번 부스 · " : "") + b.tag;
+  $("#sheetLocate").dataset.locate = id;
   $("#sheetMeta").innerHTML = [
     `<li>${icon(cat.icon)}<b>분류</b><span class="v">${cat.name}</span></li>`,
     b.zone && `<li>${icon("time")}<b>${b.zone}</b><span class="v">${HOURS[b.zone] || ""}</span></li>`,
@@ -240,7 +295,50 @@ $("#sheet").addEventListener("close", () => report(currentTab));
 $("#sheetSave").addEventListener("click", (e) => toggleSaved(Number(e.currentTarget.dataset.save)));
 $("#sheetClose").addEventListener("click", () => $("#sheet").close());
 $("#sheet").addEventListener("click", (e) => { if (e.target === e.currentTarget) $("#sheet").close(); }); // 바깥 누르면 닫기
-$("#sheetMap").href = MAP_URL;
+$("#sheetLocate").addEventListener("click", (e) => {
+  $("#sheet").close();
+  locateOnMap(Number(e.currentTarget.dataset.locate));
+});
+
+// ----- 마켓 지도 -----
+const MAP_COLOR = { food: "#b3192b", goods: "#2f7a55", craft: "#e0a83a", sight: "#1e1a4d" };
+const pts = (p) => p.map(([x, y]) => `${x},${y}`).join(" ");
+function renderMap() {
+  const cells = MAP_ROWS.flatMap(({ ids, from: [x1, y1], to: [x2, y2], w }) => {
+    const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+    const nx = (-uy * w) / 2, ny = (ux * w) / 2, step = len / ids.length;
+    return ids.map((id, i) => {
+      const a = [x1 + ux * step * i, y1 + uy * step * i], z = [a[0] + ux * step, a[1] + uy * step];
+      const poly = [[a[0] + nx, a[1] + ny], [z[0] + nx, z[1] + ny], [z[0] - nx, z[1] - ny], [a[0] - nx, a[1] - ny]];
+      return { id, poly, c: [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2] };
+    });
+  });
+  const center = (p) => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
+  const booth = (id) => BOOTHS.find((b) => b.id === id);
+  const label = (name) => name.replace(" · ", "\n").split("\n");
+  $("#mapBooths").innerHTML =
+    cells.map(({ id, poly, c: [x, y] }) => `<g class="m-spot" data-open="${id}" data-cat="${booth(id).cat}" role="button" tabindex="0" aria-label="${id}번 ${booth(id).name}">
+      <polygon points="${pts(poly)}" fill="${MAP_COLOR[booth(id).cat]}"/>
+      <circle cx="${x}" cy="${y}" r="5.2"/><text x="${x}" y="${y + 2.4}">${id}</text></g>`).join("") +
+    Object.entries(MAP_BUILDINGS).map(([id, poly]) => {
+      const b = booth(Number(id)), [x, y] = center(poly), lines = label(b.name);
+      return `<g class="m-spot m-bld" data-open="${id}" data-cat="${b.cat}" role="button" tabindex="0" aria-label="${b.name}">
+        <polygon points="${pts(poly)}" fill="${MAP_COLOR[b.cat]}"/>
+        ${lines.map((t, i) => `<text x="${x}" y="${y + 2.5 + (i - (lines.length - 1) / 2) * 9}">${t}</text>`).join("")}</g>`;
+    }).join("");
+  $$("#marketMap .m-spot").forEach((g) =>
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet(Number(g.dataset.open)); } })
+  );
+}
+function locateOnMap(id) {
+  goTab("explore");
+  const g = $(`#marketMap [data-open="${id}"]`);
+  if (!g) return;
+  const box = $(".map-scroll"), r = g.getBoundingClientRect(), br = box.getBoundingClientRect();
+  box.scrollBy({ left: r.left + r.width / 2 - (br.left + br.width / 2), behavior: "smooth" });
+  g.classList.remove("flash"); void g.getBoundingClientRect(); g.classList.add("flash");
+}
+
 function emptyBox(text, action = "") {
   return `<div class="empty">${icon("empty")}${text}${action}</div>`;
 }
@@ -256,12 +354,8 @@ function renderBoothLists() {
     (b) => (currentCat === "all" || b.cat === currentCat) &&
            (!q || (b.name + b.tag).includes(q))
   );
-  const PIN = { food: "#b3192b", goods: "#2f7a55", craft: "#f2c46d", sight: "#1e1a4d" };
-  $("#mapPins").innerHTML = list.filter((b) => b.map).map(({ id, cat, name, map: [x, y] }) =>
-    `<g class="pin" data-open="${id}" role="button" tabindex="0" aria-label="${name}">
-      <circle cx="${x}" cy="${y}" r="20" fill="transparent"/>
-      <circle cx="${x}" cy="${y}" r="11" fill="${PIN[cat]}" stroke="#4a2c1a" stroke-width="3"/>
-    </g>`).join("");
+  const shown = new Set(list.map((b) => String(b.id)));
+  $$("#marketMap .m-spot").forEach((g) => g.classList.toggle("dim", !shown.has(g.dataset.open)));
   $("#booths").innerHTML = list.length
     ? list.map(boothCard).join("")
     : emptyBox(`"${q}" 부스가 없어요`, `<button class="btn-red empty-action" data-clear-search>전체 보기</button>`);
@@ -379,6 +473,7 @@ function renderAll() {
   renderHome();
   renderInfo();
   renderChips();
+  renderMap();
   renderBoothLists();
   updateStatus();
   setInterval(updateStatus, 60000);
@@ -396,6 +491,8 @@ function goTab(name) {
   });
   $$(".tab").forEach((t) => t.classList.toggle("active", t.id === "tab-" + name));
   window.scrollTo({ top: 0, behavior: "smooth" });
+  const box = $(".map-scroll"); // 지도는 처음 열 때 박물관·마당이 가운데 오게
+  if (name === "explore" && !box.dataset.centered) { box.scrollLeft = (box.scrollWidth - box.clientWidth) * 0.45; box.dataset.centered = 1; }
 }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-tab],[data-goto]");
