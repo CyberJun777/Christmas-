@@ -119,8 +119,13 @@ button { cursor: pointer; }
   font-size: 16px; font-weight: 700;
   transition: transform .1s;
 }
-.sns:active { transform: scale(.97); }
+.sns:active, .guest:active { transform: scale(.97); }
 .kakao { background: #FEE500; color: #191600; }
+.guest {
+  height: 54px; border-radius: 14px;
+  border: 0; background: var(--red); color: #fff;
+  font-size: 16px; font-weight: 700;
+}
 .install {
   height: 44px; border: 0; border-radius: 12px; background: #f3eefb; color: var(--navy);
   font-weight: 700;

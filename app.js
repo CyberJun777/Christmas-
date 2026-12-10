@@ -143,12 +143,16 @@ function showLogin() {
 
 $$("[data-login]").forEach((btn) =>
   btn.addEventListener("click", () => {
-    if (inPreview) parent.postMessage({ type: "wn:transition", via: "social" }, "*");
-    // 예전 둘러보기 때 찜한 것도 로그인하면 함께 남겨요
-    const merged = new Set([...JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"), ...JSON.parse(sessionStorage.getItem(SAVED_KEY) || "[]")]);
-    localStorage.setItem(SAVED_KEY, JSON.stringify([...merged]));
-    sessionStorage.removeItem(SAVED_KEY);
-    localStorage.setItem(LOGIN_KEY, btn.dataset.login);
+    const type = btn.dataset.login;
+    if (inPreview) parent.postMessage({ type: "wn:transition", via: type === "guest" ? "guest" : "social" }, "*");
+    if (type === "guest") sessionStorage.setItem(LOGIN_KEY, "guest");
+    else {
+      // 둘러보기 때 찜한 것도 로그인하면 함께 남겨요
+      const merged = new Set([...JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"), ...JSON.parse(sessionStorage.getItem(SAVED_KEY) || "[]")]);
+      localStorage.setItem(SAVED_KEY, JSON.stringify([...merged]));
+      sessionStorage.removeItem(SAVED_KEY);
+      localStorage.setItem(LOGIN_KEY, type);
+    }
     $("#login").hidden = true;
     showApp();
   })
