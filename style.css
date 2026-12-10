@@ -126,6 +126,13 @@ button { cursor: pointer; }
   border: 0; background: var(--red); color: #fff;
   font-size: 16px; font-weight: 700;
 }
+.market-map { margin: 0 0 14px; background: #fff; border-radius: 20px; padding: 10px 10px 8px; }
+.market-map svg { display: block; width: 100%; height: auto; }
+.market-map .pin { cursor: pointer; }
+.market-map .pin:focus-visible circle:last-of-type { stroke: var(--red); }
+.market-map figcaption { margin-top: 4px; text-align: center; font-size: 13px; color: var(--muted); }
+.market-map .legend { display: block; margin-bottom: 2px; color: var(--ink, #4a2c1a); }
+.market-map .legend i { display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 6px; border-radius: 50%; border: 2px solid #4a2c1a; vertical-align: -1px; }
 .install {
   height: 44px; border: 0; border-radius: 12px; background: #f3eefb; color: var(--navy);
   font-weight: 700;

@@ -3,8 +3,12 @@
 // =====================================================
 
 const MARKET_END = new Date(2027, 0, 3); // 마지막 날 (월은 0부터: 0 = 1월)
-const OPEN_HOUR = 16;
-const CLOSE_HOUR = 20;
+// 야외 마켓 시간: 12월 26일부터 14–18시로 바뀌어요 (jeju.com 2026 안내)
+const LATE_FROM = new Date(2026, 11, 26);
+const LATE = new Date() >= LATE_FROM;
+const OPEN_HOUR = LATE ? 14 : 16;
+const CLOSE_HOUR = LATE ? 18 : 20;
+const OUTDOOR = `${OPEN_HOUR}:00 – ${CLOSE_HOUR}:00`;
 const MAP_URL = "https://map.naver.com/v5/search/%EB%B0%94%EC%9D%B4%EB%82%98%ED%9D%90%ED%8A%BC%20%ED%81%AC%EB%A6%AC%EC%8A%A4%EB%A7%88%EC%8A%A4%20%EB%B0%95%EB%AC%BC%EA%B4%80";
 
 // 아이콘: images/icons/<이름>.svg 파일이 있으면 그 이미지를, 없으면 이모지를 보여줘요
@@ -44,20 +48,22 @@ const CATEGORIES = [
 ];
 
 // 구역별 영업 시간 (부스 zone과 이름이 같아야 해요)
-const HOURS = { "야외": "16:00 – 20:00", "실내": "10:30 –" };
+const HOURS = { "야외": OUTDOOR, "실내": "10:30 –" };
 
-// 부스 (예시) — photo에 images 폴더 사진 파일 이름을 넣으면 사진이, 없으면 분류 아이콘이 나와요
-// zone: "야외" 또는 "실내", spot: 마켓 안 위치 (예: "정문 들어가서 왼쪽"). 모르면 "" → 화면에 안 나와요
+// 부스 — 업체 명단과 배치도는 공개된 게 없어요(2026-12 검색). 품목은 기사·답사로 확인한 것
+// photo에 images 폴더 사진 파일 이름을 넣으면 사진이, 없으면 분류 아이콘이 나와요
+// zone: "야외" 또는 "실내", spot: 마켓 안 위치. 모르면 "" → 화면에 안 나와요
+// map: 지도 위 핀 자리 (아래 지도 그림의 x, y). 없으면 핀이 안 나와요
 const BOOTHS = [
-  { id: 1, cat: "food",  name: "뱅쇼",         tag: "따뜻한 와인",   photo: "market/gluehwein.jpg", zone: "", spot: "", featured: true },
-  { id: 2, cat: "food",  name: "독일 간식",     tag: "프레첼 · 소시지", photo: "", zone: "", spot: "", featured: true },
-  { id: 3, cat: "food",  name: "핫초코",        tag: "커피 · 코코아",  photo: "", zone: "", spot: "" },
-  { id: 4, cat: "goods", name: "오너먼트",      tag: "트리 장식",     photo: "market/ornament.jpg", zone: "", spot: "", featured: true },
-  { id: 5, cat: "goods", name: "빈티지 소품",    tag: "유럽풍 인테리어", photo: "", zone: "", spot: "" },
-  { id: 6, cat: "craft", name: "제주 작가 공예", tag: "핸드메이드",     photo: "", zone: "", spot: "", featured: true },
-  { id: 7, cat: "craft", name: "랜덤 선물 박스", tag: "깜짝 선물",      photo: "", zone: "", spot: "" },
-  { id: 8, cat: "sight", name: "크리스마스 박물관", tag: "10:30부터 실내", photo: "market/indoor-tree.jpg", zone: "실내", spot: "" },
-  { id: 9, cat: "sight", name: "조명 포토존",    tag: "17시 이후 추천",  photo: "", zone: "", spot: "", featured: true },
+  { id: 1, cat: "food",  name: "뱅쇼",         tag: "따뜻한 와인",   photo: "market/gluehwein.jpg", zone: "야외", spot: "박물관 앞마당", featured: true, map: [150, 150] },
+  { id: 2, cat: "food",  name: "독일 간식",     tag: "프레첼 · 소시지", photo: "", zone: "야외", spot: "박물관 앞마당", featured: true, map: [190, 170] },
+  { id: 3, cat: "food",  name: "핫초코",        tag: "커피 · 코코아",  photo: "", zone: "야외", spot: "박물관 앞마당", map: [230, 150] },
+  { id: 4, cat: "goods", name: "오너먼트",      tag: "트리 장식",     photo: "market/ornament.jpg", zone: "야외", spot: "박물관 앞마당", featured: true, map: [130, 190] },
+  { id: 5, cat: "goods", name: "빈티지 소품",    tag: "유럽풍 인테리어", photo: "", zone: "야외", spot: "박물관 앞마당", map: [270, 175] },
+  { id: 6, cat: "craft", name: "제주 작가 공예", tag: "핸드메이드",     photo: "", zone: "야외", spot: "박물관 앞마당", featured: true, map: [160, 200] },
+  { id: 7, cat: "craft", name: "랜덤 선물 박스", tag: "깜짝 선물",      photo: "", zone: "야외", spot: "박물관 앞마당", map: [240, 200] },
+  { id: 8, cat: "sight", name: "크리스마스 박물관", tag: "10:30부터 실내 · 1,000원", photo: "market/indoor-tree.jpg", zone: "실내", spot: "앞마당 안쪽 건물", map: [200, 62] },
+  { id: 9, cat: "sight", name: "조명 포토존",    tag: "17시 이후 추천",  photo: "", zone: "야외", spot: "입구 나무길", featured: true, map: [300, 262] },
 ];
 
 // 기분별 추천 (짧게) — booths: 누르면 바로 열리는 부스 번호
@@ -71,12 +77,13 @@ const MOODS = [
 // 정보 (확인 안 된 건 "확인 필요"로 두고 나중에 채워요)
 const FACTS = [
   { icon: "place",   label: "장소",  value: "서귀포 안덕면 서광리" },
-  { icon: "date",    label: "기간",  value: "~ 2027. 1. 3." },
-  { icon: "time",    label: "야외",  value: "16:00 – 20:00" },
+  { icon: "date",    label: "기간",  value: "11. 21. ~ 2027. 1. 3." },
+  { icon: "time",    label: "야외",  value: OUTDOOR },
+  ...(LATE ? [] : [{ icon: "time", label: "12/26~", value: "14:00 – 18:00" }]),
   { icon: "time",    label: "실내",  value: "10:30 –" },
   { icon: "seller",  label: "가게",  value: "60여 곳" },
-  { icon: "fee",     label: "입장료", value: "확인 필요" },
-  { icon: "parking", label: "주차",  value: "확인 필요" },
+  { icon: "fee",     label: "입장료", value: "마켓 무료 · 박물관 1,000원" },
+  { icon: "parking", label: "주차",  value: "무료 · 주말 저녁 붐빔" },
 ];
 
 // 홈 상단 빠른 정보 — FACTS의 label. "확인 필요"인 건 건너뛰고 앞에서 3개만 보여요
@@ -249,6 +256,12 @@ function renderBoothLists() {
     (b) => (currentCat === "all" || b.cat === currentCat) &&
            (!q || (b.name + b.tag).includes(q))
   );
+  const PIN = { food: "#b3192b", goods: "#2f7a55", craft: "#f2c46d", sight: "#1e1a4d" };
+  $("#mapPins").innerHTML = list.filter((b) => b.map).map(({ id, cat, name, map: [x, y] }) =>
+    `<g class="pin" data-open="${id}" role="button" tabindex="0" aria-label="${name}">
+      <circle cx="${x}" cy="${y}" r="20" fill="transparent"/>
+      <circle cx="${x}" cy="${y}" r="11" fill="${PIN[cat]}" stroke="#4a2c1a" stroke-width="3"/>
+    </g>`).join("");
   $("#booths").innerHTML = list.length
     ? list.map(boothCard).join("")
     : emptyBox(`"${q}" 부스가 없어요`, `<button class="btn-red empty-action" data-clear-search>전체 보기</button>`);
@@ -280,6 +293,7 @@ function renderChips() {
 
 function renderHome() {
   $("#endDate").textContent = `${MARKET_END.getMonth() + 1}월 ${MARKET_END.getDate()}일`;
+  $("#bannerHours").textContent = OUTDOOR;
   $("#mapBtn").href = MAP_URL;
 
   $("#quick").innerHTML = QUICK.map((label) => FACTS.find((f) => f.label === label))

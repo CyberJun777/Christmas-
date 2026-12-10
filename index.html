@@ -128,7 +128,7 @@
         <div class="banner">
           <span id="status" class="status"></span>
           <h3><span id="endDate"></span>까지</h3>
-          <p>16:00 – 20:00</p>
+          <p id="bannerHours"></p>
           <a class="btn-gold" id="mapBtn" target="_blank" rel="noopener"><span data-icon="map"></span>길찾기</a>
         </div>
 
@@ -150,6 +150,35 @@
 
       <!-- 둘러보기 -->
       <section id="tab-explore" class="tab">
+        <figure class="market-map">
+          <svg viewBox="0 0 400 300" role="img" aria-label="마켓 대략 지도: 평화로 입구에서 나무길을 따라 들어가면 앞마당 마켓, 안쪽에 박물관">
+            <g stroke="#4a2c1a" stroke-width="3" stroke-linejoin="round">
+              <rect x="0" y="278" width="400" height="22" fill="#cfc6b8" stroke="none"/>
+              <path d="M300 278 L300 238 Q300 226 288 226 L250 226" fill="none" stroke="#e9dcc4" stroke-width="22" stroke-linecap="round"/>
+              <rect x="14" y="200" width="78" height="66" rx="10" fill="#e6e0f0"/>
+              <rect x="96" y="118" width="208" height="120" rx="22" fill="#f8e6bd"/>
+              <rect x="146" y="40" width="108" height="50" rx="4" fill="#fbf6ee"/>
+              <path d="M138 44 L200 10 L262 44 Z" fill="#b3192b"/>
+              <rect x="190" y="64" width="20" height="26" fill="#f2c46d"/>
+              <g fill="#2f7a55">
+                <path d="M330 262 l10 -24 l10 24 z"/><path d="M330 226 l10 -24 l10 24 z"/>
+                <path d="M78 150 l10 -24 l10 24 z"/><path d="M312 150 l10 -24 l10 24 z"/>
+              </g>
+            </g>
+            <g class="map-label" font-size="13" text-anchor="middle" fill="#4a2c1a">
+              <text x="200" y="108">박물관 · 실내</text>
+              <text x="200" y="234">앞마당 마켓</text>
+              <text x="53" y="238">P 주차</text>
+              <text x="200" y="294">평화로</text>
+              <text x="362" y="292">입구</text>
+            </g>
+            <g id="mapPins"></g>
+          </svg>
+          <figcaption>
+            <span class="legend"><i style="background:#b3192b"></i>먹거리 <i style="background:#2f7a55"></i>소품 <i style="background:#f2c46d"></i>핸드메이드 <i style="background:#1e1a4d"></i>구경거리</span>
+            대략 그림이에요 · 실제 자리와 달라요 · 핀을 누르면 부스
+          </figcaption>
+        </figure>
         <div class="chips" id="chips"></div>
         <div id="booths" class="grid"></div>
       </section>
