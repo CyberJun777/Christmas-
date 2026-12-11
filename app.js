@@ -9,6 +9,9 @@ const LATE = new Date() >= LATE_FROM;
 const OPEN_HOUR = LATE ? 14 : 16;
 const CLOSE_HOUR = LATE ? 18 : 20;
 const OUTDOOR = `${OPEN_HOUR}:00 – ${CLOSE_HOUR}:00`;
+// 카카오 로그인: Kakao Developers 앱의 "REST API 키". 비워 두면 예전처럼 데모 로그인(바로 들어가기)
+// shortcut: 키가 브라우저 코드에 보여요(정적 사이트라 서버가 없음). 실제 서비스면 토큰 교환을 서버로 옮기기
+const KAKAO_REST_KEY = "6ab9c170b3aff1fa60e742dc2fef115a";
 const MAP_URL = "https://map.naver.com/v5/search/%EB%B0%94%EC%9D%B4%EB%82%98%ED%9D%90%ED%8A%BC%20%ED%81%AC%EB%A6%AC%EC%8A%A4%EB%A7%88%EC%8A%A4%20%EB%B0%95%EB%AC%BC%EA%B4%80";
 
 // 아이콘: images/icons/<이름>.svg 파일이 있으면 그 이미지를, 없으면 이모지를 보여줘요
@@ -86,7 +89,7 @@ const BOOTHS = [
   B(28, "craft", "사이공방",       "탄생석 · 원석 · 액세서리",  "산타스토어 왼쪽 아래"),
   B(29, "goods", "가가멜",        "크리스마스 선물 · 장난감",  "산타스토어 왼쪽 아래"),
   B(30, "goods", "스윗한홍가",     "슈링클즈 · 오너먼트 · 잡화", "산타스토어 왼쪽"),
-  B(31, "sight", "크리스마스 박물관", "10:30부터 · 1,000원",    "입구 바로 앞 건물", { zone: "실내", photo: "market/indoor-tree.jpg", featured: true }),
+  B(31, "sight", "크리스마스 박물관", "10:30부터 · 1,000원",    "입구 바로 앞 건물", { zone: "실내", photo: "market/museum-31.jpg", featured: true }),
   B(32, "food",  "예거가르텐",     "체험 · 와플 · 뱅쇼",      "박물관 왼쪽 건물", { featured: true }),
   B(33, "goods", "1225",          "의류 · 잡화",            "예거가르텐 아래 건물"),
   B(34, "food",  "리지코티지",     "쿠키 · 카페",            "도로 쪽 건물", { featured: true }),
@@ -185,9 +188,10 @@ function leaveSplash() {
   const splash = $("#splash");
   splash.classList.add("hide");
   setTimeout(() => (splash.hidden = true), 500);
-  localStorage.getItem(LOGIN_KEY) ? showApp() : showLogin();
+  kakaoPending.then(() => (localStorage.getItem(LOGIN_KEY) ? showApp() : showLogin()));
 }
 function start() {
+  kakaoPending = finishKakaoLogin();
   splashWait = localStorage.getItem(LOGIN_KEY) ? 900 : 2200; // 다시 온 사람은 짧게
   $("#splash").addEventListener("click", leaveSplash); // 눌러서 건너뛰기
   setTimeout(() => autoSplash && leaveSplash(), splashWait);
@@ -205,21 +209,63 @@ $$("[data-login]").forEach((btn) =>
     const type = btn.dataset.login;
     if (inPreview) parent.postMessage({ type: "wn:transition", via: type === "guest" ? "guest" : "social" }, "*");
     if (type === "guest") sessionStorage.setItem(LOGIN_KEY, "guest");
-    else {
-      // 둘러보기 때 찜한 것도 로그인하면 함께 남겨요
-      const merged = new Set([...JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"), ...JSON.parse(sessionStorage.getItem(SAVED_KEY) || "[]")]);
-      localStorage.setItem(SAVED_KEY, JSON.stringify([...merged]));
-      sessionStorage.removeItem(SAVED_KEY);
-      localStorage.setItem(LOGIN_KEY, type);
-    }
+    else if (KAKAO_REST_KEY && !inPreview) return startKakaoLogin(); // 진짜 카카오 로그인 화면으로
+    else becomeMember(type);
     $("#login").hidden = true;
     showApp();
   })
 );
+function becomeMember(type, name = "") {
+  // 둘러보기 때 찜한 것도 로그인하면 함께 남겨요
+  const merged = new Set([...JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"), ...JSON.parse(sessionStorage.getItem(SAVED_KEY) || "[]")]);
+  localStorage.setItem(SAVED_KEY, JSON.stringify([...merged]));
+  sessionStorage.removeItem(SAVED_KEY);
+  localStorage.setItem(LOGIN_KEY, type);
+  if (name) localStorage.setItem(NAME_KEY, name);
+}
+
+// ----- 카카오 로그인 (REST API, 닉네임만 받아요. 토큰은 저장하지 않아요) -----
+const NAME_KEY = "wn_name";
+const KAKAO_REDIRECT = location.origin + location.pathname.replace(/index\.html$/, "");
+let kakaoPending = Promise.resolve();
+function startKakaoLogin() {
+  const state = crypto.randomUUID();
+  sessionStorage.setItem("wn_kakao_state", state);
+  location.href = "https://kauth.kakao.com/oauth/authorize?" +
+    new URLSearchParams({ client_id: KAKAO_REST_KEY, redirect_uri: KAKAO_REDIRECT, response_type: "code", scope: "profile_nickname", state });
+}
+async function finishKakaoLogin() {
+  const code = params.get("code"), state = params.get("state"), err = params.get("error");
+  if (!code && !err) return;
+  history.replaceState(null, "", KAKAO_REDIRECT); // 주소창에서 code를 지워요
+  const expected = sessionStorage.getItem("wn_kakao_state");
+  sessionStorage.removeItem("wn_kakao_state");
+  try {
+    if (err) throw new Error(err === "access_denied" ? "로그인을 취소했어요" : err);
+    if (!expected || state !== expected) throw new Error("다시 시도해 주세요"); // 다른 곳에서 온 요청 막기
+    const tok = await fetch("https://kauth.kakao.com/oauth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
+      body: new URLSearchParams({ grant_type: "authorization_code", client_id: KAKAO_REST_KEY, redirect_uri: KAKAO_REDIRECT, code }),
+    }).then((r) => r.json());
+    if (!tok.access_token) throw new Error(tok.error_description || "토큰을 못 받았어요");
+    const me = await fetch("https://kapi.kakao.com/v2/user/me", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
+    becomeMember("kakao", me.kakao_account?.profile?.nickname || me.properties?.nickname || "");
+  } catch (e) {
+    loginMsg(`카카오 로그인 실패 · ${e.message}`);
+  }
+}
+if (KAKAO_REST_KEY) $("#loginHint").textContent = "로그인하면 찜이 앱을 닫아도 남아요 · 카카오 닉네임만 받아요";
+function loginMsg(text) {
+  const m = $("#loginMsg");
+  m.textContent = text;
+  m.hidden = !text;
+}
 
 $("#logout").addEventListener("click", () => {
   if (!confirm("로그아웃할까요?")) return;
   localStorage.removeItem(LOGIN_KEY);
+  localStorage.removeItem(NAME_KEY);
   sessionStorage.removeItem(LOGIN_KEY);
   showLogin();
 });
@@ -227,6 +273,8 @@ $("#logout").addEventListener("click", () => {
 let appReady = false;
 function showApp() {
   $("#app").hidden = false;
+  const name = isMember() && localStorage.getItem(NAME_KEY);
+  $("#userName").textContent = name ? `${name}님` : "방문객님";
   report(currentTab);
   if (appReady) return renderBoothLists(); // 다시 로그인하면 그 사람의 찜으로 다시 그려요
   appReady = true;

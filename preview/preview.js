@@ -19,7 +19,7 @@
     const d = DEVICES[device];
     return { w: d.w + d.bezel * 2, h: d.h + d.bezel * 2 };
   };
-  const NAMES = { splash: "스플래시", login: "로그인", home: "홈", explore: "둘러보기", saved: "찜", info: "정보", booth: "부스 상세" };
+  const NAMES = { splash: "스플래시", login: "로그인", home: "홈", explore: "지도", saved: "찜", info: "정보", booth: "부스 상세" };
   const EDGE_BY_VIA = {
     auto: "e-auto",
     social: "e-social",
