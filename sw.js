@@ -1,5 +1,5 @@
 // 한 번 연 화면은 인터넷이 끊겨도 열리게 저장해 둬요
-const CACHE = "weihnachten-v10";
+const CACHE = "weihnachten-v15";
 const CORE = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "images/app/icon-192.png", "fonts/LeeSeoyun.woff", "fonts/BusanDandiL.woff2", "fonts/BusanDandiM.woff2", "fonts/BusanDandiB.woff2"]; // 아이콘은 처음 볼 때 저장돼요;
 
 self.addEventListener("install", (e) => {

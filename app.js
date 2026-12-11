@@ -14,7 +14,7 @@ const MAP_URL = "https://map.naver.com/v5/search/%EB%B0%94%EC%9D%B4%EB%82%98%ED%
 // 아이콘: images/icons/<이름>.svg 파일이 있으면 그 이미지를, 없으면 이모지를 보여줘요
 const ICONS = {
   "avatar":      "⛄",
-  "logout":      "↩",
+  "logout":      "🚪",
   "search":      "🔍",
   "map":         "📍",
   "tab-home":    "🏠",
@@ -32,7 +32,7 @@ const ICONS = {
   "mood-gift":   "🎁",
   "mood-photo":  "🌠",
   "time":        "🕯️",
-  "fee":         "🍬",
+  "fee":         "🎫",
   "parking":     "🚗",
   "place":       "📍",
   "date":        "📅",
@@ -48,7 +48,8 @@ const CATEGORIES = [
 ];
 
 // 구역별 영업 시간 (부스 zone과 이름이 같아야 해요)
-const HOURS = { "야외": OUTDOOR, "실내": "10:30 –" };
+const HOURS = { "야외": OUTDOOR, "실내": "10:30부터" };
+const ZONE_ICON = { "야외": "time", "실내": "seller" };
 
 // 부스 — 2026 현장 "크리스마스마켓 안내도"를 옮겼어요. 1–30은 안내도 부스 번호 그대로
 // photo에 images 폴더 사진 파일 이름을 넣으면 사진이, 없으면 분류 아이콘이 나와요
@@ -62,10 +63,10 @@ const BOOTHS = [
   B(5,  "craft", "니트홀릭",       "손뜨개 · 액세서리",      "주차장 앞 둘째 줄"),
   B(6,  "goods", "마트료미술점",   "마트료시카 · 러시아 잡화", "주차장 쪽 끝", { featured: true, photo: "market/booth06-matryoshka.jpg" }),
   B(7,  "craft", "바늘공작소",     "핸드메이드 인형 · 패브릭", "주차장 쪽 끝"),
-  B(8,  "food",  "마담나탈리소셜클럽", "와인 등 주류",         "비자나무 오른쪽"),
-  B(9,  "craft", "INANI",         "유리공예",              "비자나무 오른쪽"),
-  B(10, "craft", "나무비제주",     "캔들 · 방향제 · 리스",    "비자나무 오른쪽", { photo: "market/booth10-namubi.jpg" }),
-  B(11, "goods", "쭈니하니",       "크리스마스 소품 · 잡화",  "비자나무 오른쪽"),
+  B(8,  "food",  "마담나탈리소셜클럽", "와인 등 주류",         "트리 오른쪽"),
+  B(9,  "craft", "INANI",         "유리공예",              "트리 오른쪽"),
+  B(10, "craft", "나무비제주",     "캔들 · 방향제 · 리스",    "트리 오른쪽", { photo: "market/booth10-namubi.jpg" }),
+  B(11, "goods", "쭈니하니",       "크리스마스 소품 · 잡화",  "트리 오른쪽"),
   B(12, "craft", "하나아토",       "레진 액세서리 · 블럭",    "마당 가운데", { photo: "market/booth12-hanaato.jpg" }),
   B(13, "craft", "달님",          "가죽공예 · 업사이클링 유리잔", "마당 가운데"),
   B(14, "goods", "루돌프선물보따리", "크리스마스 잠옷",        "마당 가운데"),
@@ -91,15 +92,15 @@ const BOOTHS = [
   B(34, "food",  "리지코티지",     "쿠키 · 카페",            "도로 쪽 건물", { featured: true }),
   B(35, "goods", "산타스토어 · 시간여행자의집", "1층 크리스마스 잡화 · 2층 빈티지숍", "마당 아래 왼쪽 건물", { photo: "market/santa-store.jpg" }),
   B(36, "goods", "토마스하우스",   "미니카 · 피규어",         "마당 아래 오른쪽 건물", { photo: "market/thomas-house.jpg" }),
-  B(37, "sight", "50살 비자나무",  "마당 한가운데 큰 나무",    "마당 한가운데", { featured: true, photo: "market/bija-tree.jpg" }),
+  B(37, "sight", "크리스마스 트리", "50살 비자나무에 꾸민 트리",    "마당 한가운데", { featured: true, photo: "market/bija-tree.jpg" }),
 ];
 
 // 기분별 추천 (짧게) — booths: 누르면 바로 열리는 부스 번호
 const MOODS = [
-  { name: "추워요",  icon: "mood-cold",   text: "뱅쇼 한 잔 → 실내 박물관",      booths: [1, 32, 31] },
-  { name: "배고파요", icon: "mood-hungry", text: "와플 · 쿠키 · 제주 간식",       booths: [32, 34, 21] },
-  { name: "선물",    icon: "mood-gift",   text: "스노우볼 · 마트료시카 · 장난감", booths: [18, 6, 29] },
-  { name: "인생샷",  icon: "mood-photo",  text: "비자나무 · 박물관 앞",          booths: [37, 31] },
+  { name: "실내",  icon: "mood-cold",   text: "뱅쇼 한 잔 → 실내 박물관",      booths: [1, 32, 31] },
+  { name: "먹거리", icon: "mood-hungry", text: "와플 · 쿠키 · 제주 간식",       booths: [32, 34, 21] },
+  { name: "기념품",  icon: "mood-gift",   text: "스노우볼 · 마트료시카 · 장난감", booths: [18, 6, 29] },
+  { name: "포토스팟", icon: "mood-photo",  text: "트리 · 박물관 앞",          booths: [37, 31] },
 ];
 
 // 지도 — 안내도를 보고 다시 그린 좌표 (지도 그림 0–414 × 0–250)
@@ -133,15 +134,12 @@ const FACTS = [
   { icon: "place",   label: "장소",  value: "서귀포 안덕면 서광리" },
   { icon: "date",    label: "기간",  value: "11. 21. ~ 2027. 1. 3." },
   { icon: "time",    label: "야외",  value: OUTDOOR },
-  ...(LATE ? [] : [{ icon: "time", label: "12/26~", value: "14:00 – 18:00" }]),
-  { icon: "time",    label: "실내",  value: "10:30 –" },
+  ...(LATE ? [] : [{ icon: "date", label: "12/26~", value: "14:00 – 18:00" }]),
+  { icon: "seller",  label: "실내",  value: "10:30부터" },
   { icon: "seller",  label: "가게",  value: "60여 곳" },
   { icon: "fee",     label: "입장료", value: "마켓 무료 · 박물관 1,000원" },
   { icon: "parking", label: "주차",  value: "무료 · 주말 저녁 붐빔" },
 ];
-
-// 홈 상단 빠른 정보 — FACTS의 label. "확인 필요"인 건 건너뛰고 앞에서 3개만 보여요
-const QUICK = ["야외", "실내", "입장료", "주차", "가게"];
 
 // 갤러리 사진 — images 폴더 파일 이름
 const PHOTOS = ["market/night-market.jpg", "market/snowglobes.jpg", "market/gluehwein.jpg", "market/snowglobe-shop.jpg", "market/museum-tree.jpg", "market/museum-ornaments.jpg", "market/wood-village.jpg", "market/indoor-tree.jpg"];
@@ -262,9 +260,25 @@ function boothCard(b) {
       <span class="thumb">${thumbHTML(b)}</span>
       <span class="name">${b.name}</span><span class="tag">${b.id <= 30 ? b.id + "번 · " : ""}${b.tag}</span>
     </button>
-    <button class="heart ${saved ? "on" : ""}" data-save="${b.id}" aria-label="${b.name} 찜" aria-pressed="${saved}">${icon(saved ? "heart-on" : "heart")}</button>
+    ${heartBtn(b, saved)}
   </div>`;
 }
+const heartBtn = (b, saved) =>
+  `<button class="heart ${saved ? "on" : ""}" data-save="${b.id}" aria-label="${b.name} 찜" aria-pressed="${saved}">${icon(saved ? "heart-on" : "heart")}</button>`;
+// 사진 없는 부스는 한 줄로: 지도와 같은 색 번호표 + 이름 + 품목
+function boothRow(b) {
+  const saved = getSaved().includes(b.id);
+  const badge = b.id <= 30 ? b.id : icon(CATEGORIES.find((c) => c.id === b.cat).icon);
+  return `<div class="booth-row">
+    <button class="booth-open" data-open="${b.id}">
+      <span class="num" style="--c:${MAP_COLOR[b.cat]}">${badge}</span>
+      <span class="txt"><b>${b.name}</b><small>${b.tag}</small></span>
+    </button>
+    ${heartBtn(b, saved)}
+  </div>`;
+}
+// 사진 있는 부스를 먼저 크게, 나머지는 한 줄 목록
+const listHTML = (list) => list.filter((b) => b.photo).map(boothCard).join("") + list.filter((b) => !b.photo).map(boothRow).join("");
 
 // ----- 부스 상세 (아래에서 올라오는 시트) -----
 function fillSheet(id) {
@@ -277,7 +291,7 @@ function fillSheet(id) {
   $("#sheetLocate").dataset.locate = id;
   $("#sheetMeta").innerHTML = [
     `<li>${icon(cat.icon)}<b>분류</b><span class="v">${cat.name}</span></li>`,
-    b.zone && `<li>${icon("time")}<b>${b.zone}</b><span class="v">${HOURS[b.zone] || ""}</span></li>`,
+    b.zone && `<li>${icon(ZONE_ICON[b.zone])}<b>${b.zone}</b><span class="v">${HOURS[b.zone] || ""}</span></li>`,
     b.spot && `<li>${icon("place")}<b>위치</b><span class="v">${b.spot}</span></li>`,
   ].filter(Boolean).join("");
   const save = $("#sheetSave");
@@ -329,14 +343,45 @@ function renderMap() {
   $$("#marketMap .m-spot").forEach((g) =>
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet(Number(g.dataset.open)); } })
   );
+  mapCenters = [...cells.map(({ id, c }) => [id, c]), ...Object.entries(MAP_BUILDINGS).map(([id, p]) => [Number(id), center(p)]), [31, [168, 62]], [37, [190, 130]]];
 }
+// 부스 칸이 작아서, 칸 사이를 눌러도 가장 가까운 부스(그림 단위 16 안)를 열어요
+let mapCenters = [];
+$("#marketMap").addEventListener("click", (e) => {
+  if (e.target.closest("[data-open]")) return;
+  const svg = e.currentTarget, p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  let best = null, bestD = 16;
+  for (const [id, [x, y]] of mapCenters) {
+    const d = Math.hypot(x - p.x, y - p.y);
+    if (d < bestD) [best, bestD] = [id, d];
+  }
+  if (best) openSheet(best);
+});
 function locateOnMap(id) {
+  clearFilters();
   goTab("explore");
   const g = $(`#marketMap [data-open="${id}"]`);
   if (!g) return;
-  const box = $(".map-scroll"), r = g.getBoundingClientRect(), br = box.getBoundingClientRect();
-  box.scrollBy({ left: r.left + r.width / 2 - (br.left + br.width / 2), behavior: "smooth" });
+  $$("#marketMap .picked").forEach((x) => x.classList.remove("picked"));
+  g.classList.add("picked");
+  const [, [x, y]] = mapCenters.find(([i]) => i === id);
+  const name = BOOTHS.find((b) => b.id === id).name.split(" · ")[0];
+  const w = name.length * 6.4 + 12, top = y < 30 ? y + 10 : y - 22; // 이름표: 부스 위(위쪽 끝이면 아래)
+  $("#mapPick").innerHTML = `<rect x="${x - w / 2}" y="${top}" width="${w}" height="13" rx="6.5"/><text x="${x}" y="${top + 9.2}">${name}</text>`;  centerOnMap(g);
   g.classList.remove("flash"); void g.getBoundingClientRect(); g.classList.add("flash");
+}
+// 검색·분류를 풀어서 지도가 다 보이게
+function clearFilters() {
+  query = $("#search").value = "";
+  currentCat = "all";
+  renderChips();
+  renderBoothLists();
+}
+function centerOnMap(el) {
+  const box = $(".map-scroll");
+  if (!box.dataset.centered) box.dataset.centered = 1; // goTab의 처음 가운데 맞추기를 건너뛰어요
+  const r = el.getBoundingClientRect(), br = box.getBoundingClientRect();
+  box.scrollBy({ left: r.left + r.width / 2 - (br.left + br.width / 2), behavior: "smooth" });
 }
 
 function emptyBox(text, action = "") {
@@ -347,7 +392,7 @@ let currentCat = "all";
 let query = "";
 
 function renderBoothLists() {
-  $("#featured").innerHTML = BOOTHS.filter((b) => b.featured).map(boothCard).join("");
+  $("#featured").innerHTML = BOOTHS.filter((b) => b.featured).sort((a, b) => !!b.photo - !!a.photo).map(boothCard).join(""); // 사진 있는 부스 먼저
 
   const q = query.trim();
   const list = BOOTHS.filter(
@@ -356,16 +401,17 @@ function renderBoothLists() {
   );
   const shown = new Set(list.map((b) => String(b.id)));
   $$("#marketMap .m-spot").forEach((g) => g.classList.toggle("dim", !shown.has(g.dataset.open)));
+  $("#tab-explore").classList.toggle("searching", !!q); // 검색 중엔 지도를 접고 결과부터
   $("#booths").innerHTML = list.length
-    ? list.map(boothCard).join("")
+    ? listHTML(list)
     : emptyBox(`"${q}" 부스가 없어요`, `<button class="btn-red empty-action" data-clear-search>전체 보기</button>`);
 
   const saved = BOOTHS.filter((b) => getSaved().includes(b.id));
   $("#saved").innerHTML = saved.length
-    ? saved.map(boothCard).join("")
+    ? listHTML(saved)
     : emptyBox(isMember() ? "하트를 눌러 저장" : "하트를 눌러 저장<br><small>로그인하면 계속 남아요</small>");
 
-  $$(".booth [data-save]").forEach((btn) =>
+  $$(".booth [data-save], .booth-row [data-save]").forEach((btn) =>
     btn.addEventListener("click", () => toggleSaved(Number(btn.dataset.save)))
   );
   hydrateIcons();
@@ -390,21 +436,21 @@ function renderHome() {
   $("#bannerHours").textContent = OUTDOOR;
   $("#mapBtn").href = MAP_URL;
 
-  $("#quick").innerHTML = QUICK.map((label) => FACTS.find((f) => f.label === label))
-    .filter((f) => f && f.value !== "확인 필요")
-    .slice(0, 3)
-    .map((f) => `<button data-goto="info">${icon(f.icon)}<span>${f.label}</span><small>${f.value}</small></button>`)
-    .join("");
-
-  $("#cats").innerHTML = CATEGORIES.map(
-    (c) => `<button data-cat-go="${c.id}">${icon(c.icon)}${c.name}</button>`
-  ).join("");
-  $$("[data-cat-go]").forEach((btn) =>
+  // 바로가기: 화장실·주차는 지도에서 표시, 뱅쇼는 검색
+  $$("[data-go-map]").forEach((btn) =>
     btn.addEventListener("click", () => {
-      currentCat = btn.dataset.catGo;
-      renderChips();
-      renderBoothLists();
+      clearFilters();
       goTab("explore");
+      const els = $$(btn.dataset.goMap === "wc" ? "#marketMap .m-wc" : "#marketMap .m-park");
+      centerOnMap(els[Math.floor(els.length / 2)]);
+      els.forEach((el) => { el.classList.remove("flash"); void el.getBoundingClientRect(); el.classList.add("flash"); });
+    })
+  );
+  $$("[data-go-search]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const s = $("#search");
+      s.value = btn.dataset.goSearch;
+      s.dispatchEvent(new Event("input"));
     })
   );
 
